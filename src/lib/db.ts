@@ -1,6 +1,7 @@
 import {
   collection, doc, addDoc, setDoc, getDoc, getDocs, updateDoc, deleteDoc,
-  onSnapshot, query, orderBy, where, serverTimestamp, arrayRemove, Timestamp,
+  onSnapshot, query, orderBy, where, serverTimestamp, arrayRemove, arrayUnion,
+  writeBatch, Timestamp,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -20,8 +21,12 @@ export async function createGroup(
   customInviteCode?: string,
 ): Promise<Group> {
   const inviteCode = customInviteCode || Math.random().toString(36).substring(2, 8).toUpperCase();
-  const existing = await getDocs(query(collection(db, 'groups'), where('inviteCode', '==', inviteCode)));
-  if (!existing.empty) throw new Error('この招待コードはすでに使われています。別のコードを指定してください。');
+  const codeRef = doc(db, 'inviteCodes', inviteCode);
+  // 先に存在チェックしてユーザー向けエラーにする。チェック後に競合しても、
+  // 既存 doc への batch.set は update 扱いになりルール（update: false）が拒否するため二重登録はない
+  if ((await getDoc(codeRef)).exists()) {
+    throw new Error('この招待コードはすでに使われています。別のコードを指定してください。');
+  }
   const groupRef = doc(collection(db, 'groups'));
   const groupData = {
     name: groupName,
@@ -32,30 +37,38 @@ export async function createGroup(
     createdAt: serverTimestamp(),
     createdBy: creatorUid,
   };
-  await setDoc(groupRef, groupData);
+  const batch = writeBatch(db);
+  batch.set(groupRef, groupData);
+  batch.set(codeRef, { groupId: groupRef.id });
+  try {
+    await batch.commit();
+  } catch {
+    throw new Error('この招待コードはすでに使われています。別のコードを指定してください。');
+  }
   return { id: groupRef.id, ...groupData } as Group;
 }
 
 export async function joinGroupByCode(inviteCode: string, uid: string, email: string): Promise<Group> {
-  const q = query(collection(db, 'groups'), where('inviteCode', '==', inviteCode));
-  const snapshot = await getDocs(q);
-  if (snapshot.empty) throw new Error('招待コードが見つかりません');
+  const codeSnap = await getDoc(doc(db, 'inviteCodes', inviteCode));
+  if (!codeSnap.exists()) throw new Error('招待コードが見つかりません');
+  const groupId = codeSnap.data().groupId as string;
 
-  const docSnap = snapshot.docs[0];
-  const targetGroup = { id: docSnap.id, ...docSnap.data() } as Group;
-
-  // 参加済みならそのまま返す（memberUids に自分が居るので合成不要）
-  if (targetGroup.memberUids.includes(uid)) return targetGroup;
-
-  // 1人1グループの不変条件。UI からは通常到達しない防波堤
+  // 1人1グループの不変条件。対象グループに参加済みならそのまま返す
   const current = await findUserGroup(uid);
+  if (current?.id === groupId) return current;
   if (current) throw new Error('既に別のグループに参加しています。先に退出してください。');
 
-  const memberUids = [...targetGroup.memberUids, uid];
-  const memberEmails = [...(targetGroup.memberEmails || []), email];
-  await updateDoc(doc(db, 'groups', targetGroup.id), { memberUids, memberEmails });
-  // 更新前のスナップショットではなく、自分を含めた姿をローカル合成して返す（再読取なし）
-  return { ...targetGroup, memberUids, memberEmails };
+  // メンバーになる前は group を読めないため、事前 read なしで自分だけを追加する
+  // （arrayUnion の結果がルールの joinsSelf を満たす）
+  await updateDoc(doc(db, 'groups', groupId), {
+    memberUids: arrayUnion(uid),
+    memberEmails: arrayUnion(email),
+  });
+
+  // 参加した今なら読める
+  const groupSnap = await getDoc(doc(db, 'groups', groupId));
+  if (!groupSnap.exists()) throw new Error('グループの取得に失敗しました。');
+  return { id: groupSnap.id, ...groupSnap.data() } as Group;
 }
 
 export async function updateInviteCode(groupId: string, newCode: string): Promise<string> {
@@ -63,10 +76,25 @@ export async function updateInviteCode(groupId: string, newCode: string): Promis
   if (code.length < 2 || code.length > 16) {
     throw new Error('招待コードは2〜16文字で入力してください。');
   }
-  const existing = await getDocs(query(collection(db, 'groups'), where('inviteCode', '==', code)));
-  const takenByOther = existing.docs.some((d) => d.id !== groupId);
-  if (takenByOther) throw new Error('この招待コードはすでに使われています。別のコードを指定してください。');
-  await updateDoc(doc(db, 'groups', groupId), { inviteCode: code });
+  // 旧コードは自グループ doc（メンバーなので読める）から取得する
+  const groupSnap = await getDoc(doc(db, 'groups', groupId));
+  if (!groupSnap.exists()) throw new Error('グループが見つかりません。');
+  const oldCode = groupSnap.data().inviteCode as string;
+  if (oldCode === code) return code;
+
+  const newCodeRef = doc(db, 'inviteCodes', code);
+  if ((await getDoc(newCodeRef)).exists()) {
+    throw new Error('この招待コードはすでに使われています。別のコードを指定してください。');
+  }
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'inviteCodes', oldCode));
+  batch.set(newCodeRef, { groupId });
+  batch.update(doc(db, 'groups', groupId), { inviteCode: code });
+  try {
+    await batch.commit();
+  } catch {
+    throw new Error('この招待コードはすでに使われています。別のコードを指定してください。');
+  }
   return code;
 }
 

@@ -733,11 +733,68 @@ describe('招待コードのリネーム', () => {
         inviteCode: 'TAKEN1',
         createdBy: USER_B.uid,
       });
+      await ctx.firestore().collection('inviteCodes').doc('TAKEN1').set({ groupId: ref.id });
     });
 
     // A が自グループを作成し、B のコードへ変更しようとする
     const mine = await createGroup('A', TEST_MEMBERS, USER_A.uid, USER_A.email, 'MINE01');
     await expect(updateInviteCode(mine.id, 'TAKEN1')).rejects.toThrow('この招待コードはすでに使われています');
+  });
+});
+
+describe('招待コードの逆引き（inviteCodes）', () => {
+  it('createGroup が inviteCodes/{code} に逆引きドキュメントを作成する', async () => {
+    const group = await createGroup('逆引きテスト', TEST_MEMBERS, USER_A.uid, USER_A.email, 'REV001');
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const snap = await ctx.firestore().collection('inviteCodes').doc('REV001').get();
+      expect(snap.exists).toBe(true);
+      expect(snap.data()?.groupId).toBe(group.id);
+    });
+  });
+
+  it('使用中コードでの createGroup はエラーになる', async () => {
+    await createGroup('先行', TEST_MEMBERS, USER_A.uid, USER_A.email, 'DUP001');
+    await signInAs(USER_B);
+    await expect(
+      createGroup('後発', TEST_MEMBERS, USER_B.uid, USER_B.email, 'DUP001'),
+    ).rejects.toThrow('この招待コードはすでに使われています');
+  });
+
+  it('存在しないコードでの joinGroupByCode はエラーになる', async () => {
+    await expect(joinGroupByCode('NOPE99', USER_A.uid, USER_A.email)).rejects.toThrow(
+      '招待コードが見つかりません',
+    );
+  });
+
+  it('updateInviteCode で旧コードの逆引きが消え新コードの逆引きができる', async () => {
+    const group = await createGroup('リネーム逆引き', TEST_MEMBERS, USER_A.uid, USER_A.email, 'REN001');
+    await updateInviteCode(group.id, 'ren002');
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const oldSnap = await ctx.firestore().collection('inviteCodes').doc('REN001').get();
+      const newSnap = await ctx.firestore().collection('inviteCodes').doc('REN002').get();
+      expect(oldSnap.exists).toBe(false);
+      expect(newSnap.exists).toBe(true);
+      expect(newSnap.data()?.groupId).toBe(group.id);
+    });
+  });
+
+  it('ルール: inviteCodes の list は拒否される', async () => {
+    const aCtx = testEnv.authenticatedContext(USER_A.uid, { email: USER_A.email });
+    await assertFails(aCtx.firestore().collection('inviteCodes').get());
+  });
+
+  it('ルール: 他人のグループへの逆引き作成（単独書き込み）は拒否される', async () => {
+    const group = await createGroup('乗っ取り対象', TEST_MEMBERS, USER_A.uid, USER_A.email, 'VICTIM');
+    const bCtx = testEnv.authenticatedContext(USER_B.uid, { email: USER_B.email });
+    await assertFails(
+      bCtx.firestore().collection('inviteCodes').doc('HACK01').set({ groupId: group.id }),
+    );
+  });
+
+  it('ルール: 非メンバーは逆引きドキュメントを削除できない', async () => {
+    await createGroup('削除防御', TEST_MEMBERS, USER_A.uid, USER_A.email, 'DELREV');
+    const bCtx = testEnv.authenticatedContext(USER_B.uid, { email: USER_B.email });
+    await assertFails(bCtx.firestore().collection('inviteCodes').doc('DELREV').delete());
   });
 });
 

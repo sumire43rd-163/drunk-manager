@@ -62,6 +62,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // 招待コード逆引き: コードを知っている人だけが groupId を解決できる（列挙は不可）
+    match /inviteCodes/{code} {
+      allow get: if isAllowed();
+      allow list: if false;
+      // 作成: 同一バッチ書き込みで対象グループのメンバーになっている本人のみ
+      allow create: if isAllowed()
+        && request.resource.data.keys().hasOnly(['groupId'])
+        && request.auth.uid in getAfter(/databases/$(database)/documents/groups/$(request.resource.data.groupId)).data.memberUids;
+      // 削除: そのコードが指すグループの現メンバーのみ（リネーム時の旧コード掃除）
+      allow delete: if isAllowed()
+        && request.auth.uid in get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data.memberUids;
+      allow update: if false;
+    }
+
     match /groups/{groupId} {
       allow read:   if isAllowed();
       // 作成者本人だけが初期メンバー（他人を初期メンバーに含めることは不可）
