@@ -7,7 +7,7 @@
 
 [Firebase コンソール](https://console.firebase.google.com/project/drunk-manage/firestore) → Firestore Database → データ タブ。
 
-### 1-a. allowlist コレクション（メンバー5人分）
+### 1-a. allowlist コレクション（メンバー全員分）
 
 「コレクションを開始」→ コレクション ID: `allowlist`
 
@@ -16,7 +16,9 @@
   Google アカウントのメールと完全一致させること（ドットもそのまま）
 - **フィールド**: `addedAt`（string）= `2026-07-03`
 
-5人分繰り返す。
+メンバー全員分繰り返す。
+
+手順1が完了したら、Claude に「移行手順1が完了した」と伝えれば手順2〜3を連続実行します。
 
 ### 1-b. inviteCodes コレクション（既存グループの逆引き）
 
