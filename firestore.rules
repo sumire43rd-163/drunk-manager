@@ -77,7 +77,8 @@ service cloud.firestore {
     }
 
     match /groups/{groupId} {
-      allow read:   if isAllowed();
+      // 自分がメンバーのグループのみ読める（memberUids の array-contains クエリはこの条件を証明可能に満たす）
+      allow read:   if isAllowed() && request.auth.uid in resource.data.memberUids;
       // 作成者本人だけが初期メンバー（他人を初期メンバーに含めることは不可）
       allow create: if isAllowed()
                        && request.resource.data.memberUids == [request.auth.uid]

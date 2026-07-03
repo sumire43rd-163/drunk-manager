@@ -821,3 +821,24 @@ describe('allowlist のアクセス制御', () => {
     );
   });
 });
+
+describe('groups の read はメンバー限定', () => {
+  it('許可ユーザーでも非メンバーのグループは get できない', async () => {
+    const group = await createGroup('秘匿テスト', TEST_MEMBERS, USER_A.uid, USER_A.email, 'SECRET');
+    const bCtx = testEnv.authenticatedContext(USER_B.uid, { email: USER_B.email });
+    await assertFails(bCtx.firestore().collection('groups').doc(group.id).get());
+  });
+
+  it('非メンバーの findUserGroup に他人のグループは返らない', async () => {
+    await createGroup('Aだけのグループ', TEST_MEMBERS, USER_A.uid, USER_A.email, 'ONLYA1');
+    await signInAs(USER_B);
+    const found = await findUserGroup(USER_B.uid);
+    expect(found).toBeNull();
+  });
+
+  it('メンバー本人は自分のグループを get できる', async () => {
+    const group = await createGroup('自分のグループ', TEST_MEMBERS, USER_A.uid, USER_A.email, 'MYOWN1');
+    const aCtx = testEnv.authenticatedContext(USER_A.uid, { email: USER_A.email });
+    await assertSucceeds(aCtx.firestore().collection('groups').doc(group.id).get());
+  });
+});
