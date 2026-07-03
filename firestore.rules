@@ -6,10 +6,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // 許可判定: 自分のメール（小文字）の allowlist ドキュメントが存在するか
     function isAllowed() {
       return isAuthenticated() &&
-        request.auth.token.email in
-          get(/databases/$(database)/documents/config/allowedUsers).data.emails;
+        exists(/databases/$(database)/documents/allowlist/$(request.auth.token.email.lower()));
     }
 
     function isMember(groupId) {
@@ -55,9 +55,10 @@ service cloud.firestore {
         && changedKeys().hasOnly(['members']);
     }
 
-    // 許可ユーザーリストは認証済みなら誰でも読める（ログイン確認のため）
-    match /config/allowedUsers {
-      allow read: if isAuthenticated();
+    // 許可リスト: 本人のドキュメントの get のみ（list 禁止 = 他人のメールは見えない）
+    match /allowlist/{email} {
+      allow get: if isAuthenticated() && request.auth.token.email.lower() == email;
+      allow list: if false;
       allow write: if false;
     }
 

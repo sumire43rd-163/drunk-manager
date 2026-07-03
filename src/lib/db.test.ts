@@ -59,6 +59,16 @@ async function signInAs(user: { email: string; uid: string }): Promise<void> {
 
 let testEnv: RulesTestEnvironment;
 
+// ルールが要求する許可リスト（allowlist/{小文字メール}・1人1ドキュメント）を投入する
+async function seedAllowlist(): Promise<void> {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const adminDb = ctx.firestore();
+    for (const email of [USER_A.email, USER_B.email]) {
+      await adminDb.collection('allowlist').doc(email.toLowerCase()).set({ addedAt: '2026-07-03' });
+    }
+  });
+}
+
 // 完全なリスナー反映を待つための小さな待機
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -104,14 +114,8 @@ beforeAll(async () => {
     },
   });
 
-  // ルールが要求する config/allowedUsers をセキュリティルールを無効化して書き込む
-  await testEnv.withSecurityRulesDisabled(async (ctx) => {
-    const adminDb = ctx.firestore();
-    await adminDb
-      .collection('config')
-      .doc('allowedUsers')
-      .set({ emails: [USER_A.email, USER_B.email] });
-  });
+  // ルールが要求する許可リストを投入
+  await seedAllowlist();
 });
 
 afterEach(async () => {
@@ -120,14 +124,8 @@ afterEach(async () => {
   await wait(50);
   // Firestore 上のデータも全削除（次のテストへ影響させない）
   await testEnv.clearFirestore();
-  // allowedUsers は each で消えるので再投入
-  await testEnv.withSecurityRulesDisabled(async (ctx) => {
-    await ctx
-      .firestore()
-      .collection('config')
-      .doc('allowedUsers')
-      .set({ emails: [USER_A.email, USER_B.email] });
-  });
+  // 許可リストは clearFirestore で消えるので再投入
+  await seedAllowlist();
   // テスト内で USER_B に切り替えていても、次テストは USER_A 前提に戻す
   await signInAs(USER_A);
 });
@@ -740,5 +738,29 @@ describe('招待コードのリネーム', () => {
     // A が自グループを作成し、B のコードへ変更しようとする
     const mine = await createGroup('A', TEST_MEMBERS, USER_A.uid, USER_A.email, 'MINE01');
     await expect(updateInviteCode(mine.id, 'TAKEN1')).rejects.toThrow('この招待コードはすでに使われています');
+  });
+});
+
+describe('allowlist のアクセス制御', () => {
+  it('自分の allowlist ドキュメントは get できる', async () => {
+    const aCtx = testEnv.authenticatedContext(USER_A.uid, { email: USER_A.email });
+    await assertSucceeds(aCtx.firestore().collection('allowlist').doc(USER_A.email.toLowerCase()).get());
+  });
+
+  it('他人の allowlist ドキュメントは get できない（メール露出の防止）', async () => {
+    const aCtx = testEnv.authenticatedContext(USER_A.uid, { email: USER_A.email });
+    await assertFails(aCtx.firestore().collection('allowlist').doc(USER_B.email.toLowerCase()).get());
+  });
+
+  it('allowlist の list は拒否される', async () => {
+    const aCtx = testEnv.authenticatedContext(USER_A.uid, { email: USER_A.email });
+    await assertFails(aCtx.firestore().collection('allowlist').get());
+  });
+
+  it('allowlist への write は拒否される', async () => {
+    const aCtx = testEnv.authenticatedContext(USER_A.uid, { email: USER_A.email });
+    await assertFails(
+      aCtx.firestore().collection('allowlist').doc('evil@example.com').set({ addedAt: 'x' }),
+    );
   });
 });

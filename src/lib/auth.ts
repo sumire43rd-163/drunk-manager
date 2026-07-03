@@ -4,11 +4,10 @@ import { auth, provider, db } from '../firebase';
 
 export async function isUserAllowed(email: string): Promise<boolean> {
   try {
-    const snap = await getDoc(doc(db, 'config', 'allowedUsers'));
-    if (!snap.exists()) return false;
-    return ((snap.data().emails as string[]) || []).includes(email);
+    const snap = await getDoc(doc(db, 'allowlist', email.toLowerCase()));
+    return snap.exists();
   } catch (err) {
-    console.error('許可ユーザー一覧の取得に失敗:', err);
+    console.error('許可確認に失敗:', err);
     return false;
   }
 }
