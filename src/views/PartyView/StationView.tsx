@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import type { DrinkType, Member, PartyState } from '../../types';
 import { DRINK_TYPES } from '../../constants';
 import { applyDrink, cupsShown, defaultDrinkType } from '../../lib/station';
@@ -33,6 +34,7 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
   const [holding, setHolding] = useState(false);
   const lastTapRef = useRef<Record<string, number>>({});
   const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   useWakeLock();
 
@@ -73,7 +75,10 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
     commit(m.id, type, mega, 1);
     setLast({ memberId: m.id, name: m.name, type, mega, key: now });
     setBurst({ memberId: m.id, mega, key: now });
-    if (mega) setMegaFlash(now);
+    if (mega) {
+      setMegaFlash(now);
+      shake(gridRef.current);
+    }
     navigator.vibrate?.(mega ? [40, 30, 40, 30, 160] : 35);
   }
 
@@ -102,7 +107,8 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
   const total = partyState.members.reduce((sum, m) => sum + cupsShown(m), 0);
   const pickerMember = partyState.members.find((m) => m.id === pickerFor);
 
-  return (
+  // 親(.view)の transform・overflow の影響を受けないよう body 直下に描く
+  return createPortal(
     <div className="station">
       <header className="st-head">
         <span className="sticker"><span className="sticker-dot" />据え置き中</span>
@@ -120,8 +126,7 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
         </button>
       </header>
 
-      {/* key でメガのたびに揺れアニメを最初から再生する。状態は親が持つので再マウントしても失われない */}
-      <div className={`st-grid${megaFlash !== null ? ' st-shake' : ''}`} key={megaFlash ?? 'calm'}>
+      <div className="st-grid" ref={gridRef}>
         {partyState.members.map((m) => {
           const drink = drinkOf(typeFor(m));
           const mega = megaTotal(m);
@@ -193,7 +198,25 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
+  );
+}
+
+// key で一覧ごと再マウントして揺らすと、iOS Safari で古い一覧が残り画面が複製された。
+// DOM は作り直さず、Web Animations API で同じ要素の揺れを毎回最初から再生する。
+function shake(el: HTMLElement | null) {
+  if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.animate(
+    [
+      { transform: 'none' },
+      { transform: 'translate(-6px, 3px) rotate(-1deg)' },
+      { transform: 'translate(6px, -3px) rotate(1deg)' },
+      { transform: 'translate(-4px, 2px)' },
+      { transform: 'translate(3px, -1px)' },
+      { transform: 'none' },
+    ],
+    { duration: 450, easing: 'ease-in-out' },
   );
 }
 
