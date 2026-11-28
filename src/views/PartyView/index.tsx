@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { saveParty, listenToParty } from '../../lib/db';
 import { mergeMembers, orderByRoster } from '../../lib/party';
@@ -6,6 +6,7 @@ import type { PartyState } from '../../types';
 import { MembersTab } from './MembersTab';
 import { SplitTab, calculateSplit } from './SplitTab';
 import { SummaryTab } from './SummaryTab';
+import { StationView } from './StationView';
 
 export function PartyView() {
   const { state, dispatch } = useApp();
@@ -13,6 +14,7 @@ export function PartyView() {
   const groupId = state.groupInfo?.id ?? null;
   const listenerRef = useRef<(() => void) | null>(null);
   const partyStateRef = useRef(partyState);
+  const [stationOpen, setStationOpen] = useState(false);
   partyStateRef.current = partyState;
 
   useEffect(() => {
@@ -119,6 +121,16 @@ export function PartyView() {
           />
         </div>
 
+        {!isEditing && (
+          <button onClick={() => setStationOpen(true)} className="btn-3d mb-4">
+            <span>
+              <span className="btn-3d-title">テーブルに置く</span>
+              <span className="btn-3d-sub" style={{ display: 'block' }}>据え置きモード：誰でもタップで+1</span>
+            </span>
+            <span className="btn-3d-ic">🏮</span>
+          </button>
+        )}
+
         <div className="party-tabs">
           {tabs.map((tab) => (
             <button
@@ -136,6 +148,8 @@ export function PartyView() {
           {activePartyTab === 'split' && <SplitTab partyState={orderedParty} onUpdate={updatePartyState} />}
           {activePartyTab === 'summary' && <SummaryTab partyState={orderedParty} onUpdate={updatePartyState} />}
         </div>
+
+        {stationOpen && <StationView partyState={orderedParty} onUpdate={updatePartyState} onExit={() => setStationOpen(false)} />}
       </div>
   );
 }
