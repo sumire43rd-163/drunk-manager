@@ -16,7 +16,7 @@ export function ShareChoiceView() {
       dispatch({ type: 'SET_PARTY_TAB', tab: 'summary' });
       dispatch({ type: 'SET_VIEW', view: 'party' });
     } catch {
-      alert('飲み会の開始に失敗しました。');
+      alert('宴をはじめられませんでした。');
     }
   }
 
@@ -30,31 +30,35 @@ export function ShareChoiceView() {
   }
 
   return (
-    <div className="view">
-      <div className="text-center mt-4 mb-4">
-        <h2 style={{ fontSize: '1.2rem' }}>共有されたテキストの追加</h2>
-        <p className="text-muted" style={{ fontSize: '0.8rem' }}>どこに追加するか選んでください</p>
+    <div className="view" style={{ gap: '0.8rem' }}>
+      <div className="text-center" style={{ marginTop: '0.75rem' }}>
+        <h2 className="disp chrome chrome-shadow" style={{ fontSize: '1.55rem' }}>会話ログが届きました</h2>
+        <p className="text-muted" style={{ fontSize: '0.82rem' }}>どの宴の記録に貼り付けますか？</p>
       </div>
-      <div className="glass p-3 mb-4 text-muted" style={{ fontSize: '0.8rem', maxHeight: 100, overflowY: 'auto' }}>
+      <div className="glass text-muted" style={{ padding: '12px 14px', fontSize: '0.82rem', lineHeight: 1.6, maxHeight: 100, overflowY: 'auto' }}>
         {sharedText}
       </div>
-      <button onClick={handleShareNew} className="btn btn-primary w-full p-3 mb-4" style={{ fontSize: '1.125rem' }}>
-        🍺 新しく飲み会を始める
+      <button onClick={handleShareNew} className="btn-3d" style={{ justifyContent: 'center', minHeight: 60, padding: '0.9rem' }}>
+        <span className="btn-3d-title" style={{ fontSize: '1.25rem' }}>この会話で宴をはじめる</span>
       </button>
-      <h3 className="text-muted" style={{ marginBottom: '0.75rem', marginTop: '1rem', textAlign: 'center', fontSize: '0.9rem' }}>最近の履歴に紐付ける</h3>
+      <h3 className="disp text-center" style={{ marginTop: '0.75rem', fontSize: '0.95rem', color: 'var(--accent-bright)' }}>最近の宴に貼り付ける</h3>
       <div className="flex flex-col gap-2">
-        {recentParties.length === 0 && <p className="text-center text-muted">履歴がありません</p>}
+        {recentParties.length === 0 && (
+          <p className="text-center text-muted" style={{ fontSize: '0.88rem', lineHeight: 1.7, padding: '1rem 0' }}>
+            まだ宴の記録がありません。<br />上のボタンから最初の宴をはじめよう。
+          </p>
+        )}
         {recentParties.map((p) => {
           const date = new Date(p.startTime).toLocaleDateString('ja-JP', { month: 'short', day: 'numeric' });
           return (
             <button
               key={p._docId}
               onClick={() => handleAttach(p._docId)}
-              className="btn text-left"
-              style={{ background: 'rgba(255,255,255,0.05)', padding: '1rem', border: '1px solid var(--border-color)', borderRadius: 8 }}
+              className="glass"
+              style={{ textAlign: 'left', padding: '12px 16px', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 2 }}
             >
-              <div style={{ fontWeight: 'bold', fontSize: '1rem' }}>{date} {partyName(p)}</div>
-              <div className="text-muted" style={{ fontSize: '0.8rem' }}>{formatYen(p.totalAmount || 0)}</div>
+              <span className="disp" style={{ fontSize: '1rem' }}>{date} {partyName(p)}</span>
+              <span className="num" style={{ fontSize: '0.82rem', color: 'var(--accent-bright)' }}>{formatYen(p.totalAmount || 0)}</span>
             </button>
           );
         })}

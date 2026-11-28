@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useApp } from '../../context/AppContext';
 import { saveParty, listenToParty } from '../../lib/db';
 import { mergeMembers, orderByRoster } from '../../lib/party';
@@ -7,6 +7,11 @@ import { MembersTab } from './MembersTab';
 import { SplitTab, calculateSplit } from './SplitTab';
 import { SummaryTab } from './SummaryTab';
 import { StationView } from './StationView';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { TableIcon } from '../../components/icons';
+import { kingOf } from '../../lib/highlights';
+import { cupsShown } from '../../lib/station';
+import { formatYen } from '../../lib/format';
 
 export function PartyView() {
   const { state, dispatch } = useApp();
@@ -15,6 +20,8 @@ export function PartyView() {
   const listenerRef = useRef<(() => void) | null>(null);
   const partyStateRef = useRef(partyState);
   const [stationOpen, setStationOpen] = useState(false);
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [ending, setEnding] = useState(false);
   partyStateRef.current = partyState;
 
   useEffect(() => {
@@ -34,10 +41,9 @@ export function PartyView() {
   }
 
   async function handleEndParty() {
-    const msg = isEditing ? '変更内容を保存しますか？' : '飲み会を終了して履歴に保存しますか？';
-    if (!confirm(msg)) return;
     const result = calculateSplit(partyState);
     if (!groupId) return;
+    setEnding(true);
     try {
       await saveParty(groupId, {
         _docId: partyState.id ?? '',
@@ -57,7 +63,10 @@ export function PartyView() {
       dispatch({ type: 'SET_EDITING_EXISTING', value: false });
       dispatch({ type: 'SET_VIEW', view: isEditing ? 'stats' : 'home' });
     } catch {
-      alert('保存に失敗しました。ネットワーク接続を確認してください。');
+      alert('保存できませんでした。ネットワーク接続を確認してください。');
+    } finally {
+      setEnding(false);
+      setConfirmEnd(false);
     }
   }
 
@@ -72,69 +81,70 @@ export function PartyView() {
   const orderedParty = { ...partyState, members: orderByRoster(partyState.members, state.groupInfo?.members ?? []) };
 
   const tabs = [
-    { id: 'members' as const, label: '🍻 メンバー' },
-    { id: 'split' as const, label: '💰 割り勘' },
-    { id: 'summary' as const, label: '📝 記録' },
+    { id: 'members' as const, label: '杯数' },
+    { id: 'split' as const, label: 'お会計' },
+    { id: 'summary' as const, label: '名場面' },
   ];
+
+  const totalCups = partyState.members.reduce((sum, m) => sum + cupsShown(m), 0);
+  const king = kingOf(partyState.members);
+  const startDate = partyState.startTime ? new Date(partyState.startTime) : null;
 
   return (
       <div className="view">
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.5rem' }}>
-          <div style={{ flex: 1 }}>
-            <button
-              onClick={handleEndParty}
-              className="btn btn-sm text-accent"
-              style={{ width: '100%', fontWeight: 'bold' }}
-            >
-              保存
-            </button>
-          </div>
-          <div style={{ flex: 2, textAlign: 'center' }}>
-            <h2 style={{ margin: 0, fontSize: '1.1rem' }}>{isEditing ? '履歴を編集' : '飲み会中'}</h2>
+        <div className="page-head">
+          <button onClick={() => setConfirmEnd(true)} className="btn btn-sm btn-primary" style={{ padding: '0 8px' }}>
+            {isEditing ? '変更を保存' : '宴を締める'}
+          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+            <h2 className="page-title chrome chrome-shadow">{isEditing ? 'あの夜を編集' : '宴の最中'}</h2>
+            {isEditing && startDate && (
+              <span className="text-muted" style={{ fontSize: '0.7rem' }}>{startDate.getMonth() + 1}月{startDate.getDate()}日の記録</span>
+            )}
             {!isEditing && partyState.id && (
-              <span className="sync-badge" style={{ marginTop: '0.15rem' }}>
-                <span className="sticker-dot" />リアルタイム同期
-              </span>
+              <span className="sync-badge"><span className="sticker-dot" />LIVE 同期中</span>
             )}
           </div>
-          <div style={{ flex: 1 }}>
-            <button onClick={handleCancel} className="btn btn-sm" style={{ width: '100%' }}>戻る</button>
-          </div>
+          <button onClick={handleCancel} className="btn btn-sm">戻る</button>
         </div>
 
-        <div className="flex mb-4" style={{ gap: '0.5rem' }}>
+        <div className="flex mb-3" style={{ gap: '0.5rem' }}>
           <input
             type="text"
             className="input-field"
-            style={{ flex: 1, minWidth: 0, padding: '0.5rem 0.4rem', textAlign: 'center', fontSize: '0.9rem', background: 'rgba(0,0,0,0.2)', border: '1px dashed var(--border-color)' }}
+            style={{ flex: 1, minWidth: 0, padding: '0.55rem 0.4rem', textAlign: 'center', fontSize: '0.9rem', background: 'rgba(18,2,26,0.6)' }}
             placeholder="エリア (例: 新宿)"
+            aria-label="エリア"
             value={partyState.areaName}
             onChange={(e) => updatePartyState({ ...partyState, areaName: e.target.value })}
           />
           <input
             type="text"
             className="input-field"
-            style={{ flex: 1, minWidth: 0, padding: '0.5rem 0.4rem', textAlign: 'center', fontSize: '0.9rem', background: 'rgba(0,0,0,0.2)', border: '1px dashed var(--border-color)' }}
+            style={{ flex: 1, minWidth: 0, padding: '0.55rem 0.4rem', textAlign: 'center', fontSize: '0.9rem', background: 'rgba(18,2,26,0.6)' }}
             placeholder="店名を入力"
+            aria-label="店名"
             value={partyState.storeName}
             onChange={(e) => updatePartyState({ ...partyState, storeName: e.target.value })}
           />
         </div>
 
         {!isEditing && (
-          <button onClick={() => setStationOpen(true)} className="btn-3d mb-4">
+          <button onClick={() => setStationOpen(true)} className="btn-3d mb-3" style={{ padding: '0.85rem 1.1rem', boxShadow: '0 0 0 2px var(--bg-color), 0 0 0 4px var(--neon), 0 0 22px rgba(255,61,166,0.6)' }}>
             <span>
-              <span className="btn-3d-title">テーブルに置く</span>
-              <span className="btn-3d-sub" style={{ display: 'block' }}>据え置きモード：誰でもタップで+1</span>
+              <span className="btn-3d-title" style={{ fontSize: '1.25rem' }}>テーブルに置く</span>
+              <span className="btn-3d-sub">1台を卓に置いて、みんなでタップ</span>
             </span>
-            <span className="btn-3d-ic">🏮</span>
+            <span className="btn-3d-ic"><TableIcon size={34} color="#3A0020" /></span>
           </button>
         )}
 
-        <div className="party-tabs">
+        <div className="party-tabs" role="tablist">
           {tabs.map((tab) => (
             <button
               key={tab.id}
+              role="tab"
+              aria-selected={activePartyTab === tab.id}
               onClick={() => dispatch({ type: 'SET_PARTY_TAB', tab: tab.id })}
               className={activePartyTab === tab.id ? 'on' : undefined}
             >
@@ -150,6 +160,37 @@ export function PartyView() {
         </div>
 
         {stationOpen && <StationView partyState={orderedParty} onUpdate={updatePartyState} onExit={() => setStationOpen(false)} />}
+
+        {confirmEnd && (
+          <ConfirmDialog
+            eyebrow={isEditing ? undefined : 'LAST CALL'}
+            title={isEditing ? '変更を保存しますか？' : '今夜の宴を締めますか？'}
+            body={
+              <>
+                {!isEditing && <p className="text-muted" style={{ fontSize: '0.8rem', marginTop: '-0.3rem' }}>締めると記録に残り、ホームに戻ります</p>}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, width: '100%' }}>
+                  <EndStat label="総杯数"><span className="chrome num" style={{ fontSize: '1.6rem', lineHeight: 1.1 }}>{totalCups}</span></EndStat>
+                  <EndStat label="今夜の王"><span className="disp" style={{ fontSize: '1rem', lineHeight: 1.8 }}>{king?.name ?? '―'}</span></EndStat>
+                  <EndStat label="お会計"><span className="chrome num" style={{ fontSize: '1rem', lineHeight: 1.8 }}>{partyState.split.totalAmount > 0 ? formatYen(partyState.split.totalAmount) : '―'}</span></EndStat>
+                </div>
+              </>
+            }
+            confirmLabel={isEditing ? '変更を保存する' : '締めて記録に残す'}
+            cancelLabel={isEditing ? 'やめておく' : 'まだ飲む'}
+            busy={ending}
+            onConfirm={handleEndParty}
+            onCancel={() => setConfirmEnd(false)}
+          />
+        )}
       </div>
+  );
+}
+
+function EndStat({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 2, borderRadius: 12, padding: '10px 4px', background: 'rgba(18,2,26,0.7)', boxShadow: 'inset 0 0 0 1px rgba(255,213,74,0.4)' }}>
+      <span style={{ fontSize: '0.65rem', color: 'var(--text-secondary)' }}>{label}</span>
+      {children}
+    </div>
   );
 }

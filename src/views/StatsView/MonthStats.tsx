@@ -5,6 +5,9 @@ import { DateNavigator } from '../../components/DateNavigator';
 import { StatMetric } from '../../components/StatMetric';
 import { PartyHistoryCard } from '../../components/PartyHistoryCard';
 import { formatYen, partyName } from '../../lib/format';
+import { getMemberStats } from '../../components/MemberStatsList';
+import { rosterOf } from '../../lib/party';
+import { Crown } from '../../components/icons';
 
 interface Props {
   historyData: Party[];
@@ -40,10 +43,11 @@ export function MonthStats({ historyData, statsDate, onEditParty, onDeleteParty 
     <div>
       <DateNavigator label={`${y}年 ${m + 1}月`} onPrev={() => changeMonth(-1)} onNext={() => changeMonth(1)} />
       <div className="flex justify-between items-center mb-4 px-2">
-        <StatMetric label="開催回数" size="md" value={<>{monthHistory.length}<span style={{ fontSize: '1rem', fontWeight: 'normal' }}>回</span></>} />
-        <StatMetric label="利用金額" size="md" accent value={formatYen(totalSpent)} />
+        <StatMetric label="宴の回数" size="md" value={<>{monthHistory.length}<span style={{ fontSize: '1rem', fontWeight: 'normal' }}>回</span></>} />
+        <StatMetric label="使った金額" size="md" accent value={formatYen(totalSpent)} />
       </div>
-      <MemberStatsList historyArray={monthHistory} />
+      <Podium historyArray={monthHistory} month={m + 1} />
+      <MemberStatsList historyArray={monthHistory} title={`${m + 1}月の番付`} />
       <div className="glass p-3 mb-4">
         <div className="text-muted" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2, textAlign: 'center', marginBottom: '0.5rem', fontSize: '0.8rem' }}>
           {['日','月','火','水','木','金','土'].map((d) => <div key={d}>{d}</div>)}
@@ -53,17 +57,17 @@ export function MonthStats({ historyData, statsDate, onEditParty, onDeleteParty 
             if (!day) return <div key={i} style={{ padding: '0.5rem' }} />;
             const hasParty = partyDays.includes(day);
             return (
-              <div key={day} style={{ padding: '0.4rem 0', borderRadius: 4, background: hasParty ? 'var(--accent-color)' : 'rgba(255,255,255,0.05)', color: hasParty ? '#fff' : 'inherit', fontWeight: hasParty ? 'bold' : 'normal', position: 'relative' }}>
+              <div key={day} className="num" style={{ padding: '0.55rem 0', borderRadius: 8, background: hasParty ? 'var(--accent-gradient)' : 'rgba(255,255,255,0.05)', color: hasParty ? 'var(--on-gold)' : 'inherit', boxShadow: hasParty ? '0 0 12px rgba(255,213,74,0.6)' : undefined, fontSize: '0.8rem', position: 'relative' }}>
                 {day}
-                {hasParty && <div style={{ position: 'absolute', bottom: -2, left: '50%', transform: 'translateX(-50%)', fontSize: '0.5rem' }}>🍺</div>}
+                {hasParty && <span aria-label="宴の日" style={{ position: 'absolute', bottom: 3, left: '50%', width: 5, height: 5, marginLeft: -2.5, borderRadius: '50%', background: 'var(--neon)' }} />}
               </div>
             );
           })}
         </div>
       </div>
-      <h3 className="text-muted" style={{ marginBottom: '0.5rem', fontSize: '0.9rem' }}>{m + 1}月の履歴</h3>
+      <h3 className="text-muted" style={{ marginBottom: '0.5rem', fontSize: '0.9rem' }}>{m + 1}月の宴</h3>
       <div className="flex flex-col gap-3 mb-4">
-        {monthHistory.length === 0 && <p className="text-center text-muted" style={{ fontSize: '0.9rem' }}>記録がありません</p>}
+        {monthHistory.length === 0 && <p className="text-center text-muted" style={{ fontSize: '0.9rem' }}>この月はまだ宴の記録がありません</p>}
         {sorted.map((p) => {
           const d = new Date(p.startTime);
           return (
@@ -78,5 +82,31 @@ export function MonthStats({ historyData, statsDate, onEditParty, onDeleteParty 
         })}
       </div>
     </div>
+  );
+}
+
+const PODIUM_ORDER = [1, 0, 2];
+const PODIUM_HEIGHT = [112, 78, 58];
+
+// 杯数上位3人の表彰台。1杯以上飲んだ人が3人未満なら、いる人だけ並べる
+function Podium({ historyArray, month }: { historyArray: Party[]; month: number }) {
+  const { state } = useApp();
+  const top = getMemberStats(historyArray, rosterOf(state.groupInfo)).filter((m) => m.totalDrinks > 0).slice(0, 3);
+  if (top.length === 0) return null;
+  return (
+    <section className="podium mb-4" aria-label={`${month}月の表彰台`} style={{ paddingTop: 6 }}>
+      {PODIUM_ORDER.map((idx) => {
+        const m = top[idx];
+        if (!m) return <div key={idx} />;
+        return (
+          <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+            {idx === 0 && <Crown size={38} label="今月の王" className="crown-mark" />}
+            <span className="disp" style={{ fontSize: idx === 0 ? '1.05rem' : '0.95rem' }}>{m.name}</span>
+            <span className="chrome num" style={{ fontSize: idx === 0 ? '1.9rem' : '1.5rem', lineHeight: 1 }}>{m.totalDrinks}<span style={{ fontSize: '0.7rem' }}>杯</span></span>
+            <div className={`podium-block medal-${idx + 1}`} style={{ height: PODIUM_HEIGHT[idx], fontSize: idx === 0 ? '2rem' : '1.7rem' }}>{idx + 1}</div>
+          </div>
+        );
+      })}
+    </section>
   );
 }

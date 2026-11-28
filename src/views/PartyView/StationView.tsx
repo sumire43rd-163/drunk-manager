@@ -6,6 +6,9 @@ import { applyDrink, cupsShown, defaultDrinkType } from '../../lib/station';
 import { megaTotal } from '../../lib/alcohol';
 import { updateMemberDrinks } from '../../lib/db';
 import { useApp } from '../../context/AppContext';
+import { kingOf } from '../../lib/highlights';
+import { Crown, DrinkIcon, GEM_COLOR } from '../../components/icons';
+import { Ticker } from '../../components/Ticker';
 
 interface Props {
   partyState: PartyState;
@@ -19,7 +22,7 @@ interface Burst { memberId: string; mega: boolean; key: number }
 const DOUBLE_TAP_GUARD_MS = 1000; // 腕が当たった・2度押しの誤カウント対策
 const UNDO_VISIBLE_MS = 5000;
 const EXIT_HOLD_MS = 1200;
-const PARTICLES = ['✨', '💰', '⭐', '🍺', '✨', '👑', '💫', '⭐', '✨', '💰', '🎉', '⭐', '✨', '💫'];
+const PARTICLE_COUNT = 14;
 
 const drinkOf = (id: DrinkType) => DRINK_TYPES.find((d) => d.id === id)!;
 
@@ -105,13 +108,20 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
   }
 
   const total = partyState.members.reduce((sum, m) => sum + cupsShown(m), 0);
+  const king = kingOf(partyState.members);
+  const ranked = [...partyState.members].filter((m) => cupsShown(m) > 0).sort((a, b) => cupsShown(b) - cupsShown(a));
+  const tickerItems = [
+    king ? `${king.name} ${cupsShown(king)}杯で首位` : '',
+    ranked[1] ? `${ranked[1].name} ${cupsShown(ranked[1])}杯で追う` : '',
+    `卓の合計 ${total}杯`,
+  ].filter(Boolean);
   const pickerMember = partyState.members.find((m) => m.id === pickerFor);
 
   // 親(.view)の transform・overflow の影響を受けないよう body 直下に描く
   return createPortal(
     <div className="station">
       <header className="st-head">
-        <span className="sticker"><span className="sticker-dot" />据え置き中</span>
+        <span className="sticker"><span className="sticker-dot" />テーブルモード</span>
         <span className="st-total">合計 <b>{total}</b> 杯</span>
         <button
           className={`st-exit${holding ? ' holding' : ''}`}
@@ -125,6 +135,7 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
           <span>長押しで終了</span>
         </button>
       </header>
+      <Ticker items={tickerItems} />
 
       <div className="st-grid" ref={gridRef}>
         {partyState.members.map((m) => {
@@ -133,8 +144,8 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
           const isBurst = burst?.memberId === m.id;
           return (
             <div key={m.id} className="st-tile">
-              <button className="st-plus" onClick={() => handleAdd(m, false)}>
-                <span className="st-name">{m.name}</span>
+              <button className={`st-plus${king?.id === m.id ? ' king' : ''}`} onClick={() => handleAdd(m, false)} aria-label={`${m.name} に1杯追加`}>
+                <span className="st-name">{m.name}{king?.id === m.id && <Crown size={22} label="今夜の王" className="crown-mark" />}</span>
                 <span className="st-count">{cupsShown(m)}<small>杯</small></span>
                 <span className="st-mega-count">{mega > 0 ? `うちメガ ${mega}` : ' '}</span>
                 {isBurst && <span key={`r${burst.key}`} className={`st-ring${burst.mega ? ' mega' : ''}`} aria-hidden />}
@@ -142,7 +153,7 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
               </button>
               <div className="st-row">
                 <button className="st-chip" onClick={() => setPickerFor(m.id)} aria-label={`${m.name}の種類を変える`}>
-                  <span className="st-chip-emoji">{drink.emoji}</span>
+                  <i style={{ background: GEM_COLOR[drink.id] }} aria-hidden />
                   <span className="st-chip-name">{drink.name}</span>▾
                 </button>
                 <button className="st-mega" onClick={() => handleAdd(m, true)}>
@@ -156,9 +167,9 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
 
       <div className="st-toast-slot">
         {last && (
-          <div className="st-toast" key={last.key}>
+          <div className={`st-toast${last.mega ? ' mega' : ''}`} key={last.key} role="status">
             <span>
-              {last.name} +1 {last.mega && <b className="st-toast-mega">メガ</b>}{drinkOf(last.type).emoji}{drinkOf(last.type).name}
+              {last.name} に{last.mega && <b className="st-toast-mega">メガ</b>}1杯！ <span style={{ color: GEM_COLOR[last.type] }}>{drinkOf(last.type).name}</span>
             </span>
             <button className="st-undo" onClick={handleUndo}>取り消す</button>
           </div>
@@ -167,31 +178,34 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
 
       {megaFlash !== null && (
         <div className="st-flash" key={megaFlash} aria-hidden>
-          <div className="st-flash-text">MEGA!!</div>
-          {PARTICLES.map((p, i) => (
+          <div className="rays" />
+          {Array.from({ length: PARTICLE_COUNT }, (_, i) => (
             <span
               key={i}
-              className="st-particle"
-              style={{ '--a': `${(360 / PARTICLES.length) * i}deg`, '--d': `${34 + (i % 3) * 9}vmin`, '--delay': `${(i % 4) * 40}ms` } as CSSProperties}
-            >
-              {p}
-            </span>
+              className={`st-particle ${i % 2 ? 'coin' : 'star'}`}
+              style={{ '--a': `${(360 / PARTICLE_COUNT) * i}deg`, '--d': `${34 + (i % 3) * 9}vmin`, '--delay': `${(i % 4) * 40}ms` } as CSSProperties}
+            />
           ))}
+          <div className="st-flash-eyebrow">★ JACKPOT ★</div>
+          <div className="st-flash-text">MEGA!!</div>
+          {last?.mega && <div className="st-flash-sub">{last.name}、メガジョッキ入りました！</div>}
         </div>
       )}
 
       {pickerMember && (
         <div className="st-sheet-backdrop" onClick={() => setPickerFor(null)}>
           <div className="st-sheet" onClick={(e) => e.stopPropagation()}>
-            <p className="st-sheet-title">{pickerMember.name} の次の1杯</p>
+            <p className="st-sheet-title chrome chrome-shadow">{pickerMember.name} の次の一杯は？</p>
+            <p className="st-sheet-hint">選んだ種類で、次のタップから数えます</p>
             <div className="st-sheet-grid">
               {DRINK_TYPES.map((d) => (
                 <button
                   key={d.id}
-                  className={`st-sheet-btn${typeFor(pickerMember) === d.id ? ' on' : ''}`}
+                  className={`st-sheet-btn gem-${d.id}${typeFor(pickerMember) === d.id ? ' on' : ''}`}
+                  aria-pressed={typeFor(pickerMember) === d.id}
                   onClick={() => { setChosen((c) => ({ ...c, [pickerMember.id]: d.id })); setPickerFor(null); }}
                 >
-                  <span>{d.emoji}</span>{d.name}
+                  <DrinkIcon type={d.id} size={28} color={d.id === 'beer' ? '#3A0020' : '#FFFFFF'} />{d.name}
                 </button>
               ))}
             </div>

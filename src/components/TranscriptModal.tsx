@@ -12,33 +12,26 @@ export function TranscriptModal({ party, onClose }: Props) {
   });
 
   return (
-    <div
-      onClick={onClose}
-      style={{
-        position: 'fixed', inset: 0, zIndex: 100,
-        background: 'rgba(12, 8, 5, 0.93)', backdropFilter: 'blur(4px)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem',
-      }}
-    >
-      <div
-        className="glass p-4"
+    <div className="dialog-backdrop" onClick={onClose}>
+      <section
+        className="panel-gold"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${partyName(party)} の会話ログ`}
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: 420, width: '100%', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}
+        style={{ maxWidth: 420, width: '100%', maxHeight: '85vh', padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}
       >
-        <div className="flex justify-between items-center mb-3">
+        <div className="flex justify-between items-center" style={{ gap: 10 }}>
           <div>
-            <div style={{ fontWeight: 'bold' }}>{partyName(party)}</div>
-            <div className="text-muted" style={{ fontSize: '0.8rem' }}>{date}</div>
+            <div className="disp chrome chrome-shadow" style={{ fontSize: '1.35rem' }}>{partyName(party)}</div>
+            <div className="text-muted" style={{ fontSize: '0.75rem' }}>{date}</div>
           </div>
           <button onClick={onClose} className="btn btn-sm">閉じる</button>
         </div>
-        <div
-          className="text-muted"
-          style={{ flex: 1, minHeight: 0, overflowY: 'auto', whiteSpace: 'pre-wrap', fontSize: '0.85rem', lineHeight: 1.7 }}
-        >
-          {party.summaryRaw || party.summaryText || '記録テキストはありません'}
+        <div className="text-muted" style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingTop: 12, borderTop: '1px dashed rgba(255,213,74,0.4)', whiteSpace: 'pre-wrap', fontSize: '0.88rem', lineHeight: 1.8 }}>
+          {party.summaryRaw || party.summaryText || 'まだ会話ログはありません'}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

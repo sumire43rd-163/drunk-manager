@@ -7,30 +7,30 @@ interface Props {
 
 export function SummaryTab({ partyState, onUpdate }: Props) {
   return (
-    <div className="glass p-4 mb-4">
-      <h2 className="text-center mb-4" style={{ fontSize: '1.1rem' }}>会話の記録</h2>
+    <section className="panel-gold mb-4" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <h2 className="disp text-center" style={{ fontSize: '1.1rem', color: 'var(--accent-bright)' }}>今夜の名場面</h2>
 
-      <div className="mb-5">
-        <label className="text-muted" style={{ fontSize: '0.8rem' }}>文字起こしテキスト（全文）</label>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span className="text-muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>会話ログ（全文）</span>
         <textarea
-          className="input-field w-full mt-1"
-          style={{ height: 130, resize: 'vertical', fontSize: '0.8rem' }}
-          placeholder="Pixelレコーダーなどからの共有テキストがここに入ります"
+          className="input-field w-full"
+          style={{ height: 130, resize: 'vertical', fontSize: '0.82rem', lineHeight: 1.7 }}
+          placeholder="レコーダーアプリから共有すると、ここに会話が入ります"
           value={partyState.summary.rawText}
           onChange={(e) => onUpdate({ ...partyState, summary: { ...partyState.summary, rawText: e.target.value } })}
         />
-      </div>
+      </label>
 
-      <div className="mb-3">
-        <label className="text-muted" style={{ fontSize: '0.8rem' }}>要約</label>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span className="text-muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>ハイライト</span>
         <textarea
-          className="input-field w-full mt-1"
-          style={{ minHeight: 220, background: 'rgba(0,0,0,0.3)', fontSize: '0.9rem' }}
-          placeholder="Pixelレコーダーの要約や、Claudeアプリで作った要約を貼り付け"
+          className="input-field w-full"
+          style={{ minHeight: 220, fontSize: '0.9rem', lineHeight: 1.7, boxShadow: 'inset 0 0 0 2px var(--accent-color), 0 0 14px rgba(255,213,74,0.25)' }}
+          placeholder="レコーダーやClaudeで作った要約をここに貼り付け"
           value={partyState.summary.result}
           onChange={(e) => onUpdate({ ...partyState, summary: { ...partyState.summary, result: e.target.value } })}
         />
-      </div>
-    </div>
+      </label>
+    </section>
   );
 }

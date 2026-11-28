@@ -20,8 +20,8 @@ export const BEER_CAN_GRAMS = 14;    // 缶ビール1本(350ml/5%)の純アル�
 
 export const SPLIT_ROLES = [
   { id: 1.5, label: '多め', color: 'var(--danger-color)' },
-  { id: 1.0, label: '普通', color: 'var(--accent-color)' },
+  { id: 1.0, label: 'ふつう', color: 'var(--accent-color)' },
   { id: 0.5, label: '少なめ', color: 'var(--success-color)' },
-  { id: 0.0, label: 'ゼロ', color: 'var(--text-secondary)' },
+  { id: 0.0, label: 'おごられ', color: 'var(--text-secondary)' },
 ];
 

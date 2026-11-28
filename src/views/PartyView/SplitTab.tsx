@@ -38,70 +38,73 @@ export function SplitTab({ partyState, onUpdate }: Props) {
     onUpdate({ ...partyState, split: { ...partyState.split, totalAmount: val } });
   }
 
+  const roleClass: Record<number, string> = { 1.5: 'r-more', 1.0: 'r-norm', 0.5: 'r-less', 0.0: 'r-zero' };
+  const roleColor: Record<number, string> = { 1.5: '#ff8fb0', 1.0: 'var(--accent-bright)', 0.5: '#6ff0b8', 0.0: '#c9ced8' };
+
   return (
-    <div style={{ paddingBottom: '1rem' }}>
-      <div className="glass p-4 mb-4">
-        <h2 className="text-center mb-3" style={{ fontSize: '1.1rem' }}>お会計金額</h2>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-          <span style={{ fontSize: '1.5rem', fontWeight: 700 }}>¥</span>
+    <div style={{ paddingBottom: '1rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+      <label className="panel-gold" style={{ padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+        <span className="disp" style={{ fontSize: '1.05rem', color: 'var(--accent-bright)' }}>本日のお会計</span>
+        {partyState.split.totalAmount <= 0 && (
+          <span className="text-muted" style={{ fontSize: '0.75rem' }}>レシートの合計を入れると、ひとりあたりが出ます</span>
+        )}
+        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span className="chrome num" style={{ fontSize: '1.9rem' }}>¥</span>
           <input
             type="number"
-            className="input-field text-accent"
-            style={{ fontSize: '2rem', fontWeight: 700, width: 150, textAlign: 'center' }}
+            inputMode="numeric"
+            className="input-field num"
+            aria-label="お会計金額"
+            style={{ fontSize: '2rem', width: 180, textAlign: 'center', color: 'var(--accent-bright)' }}
             placeholder="0"
             value={partyState.split.totalAmount || ''}
             onChange={(e) => setAmount(parseInt(e.target.value) || 0)}
           />
-        </div>
-      </div>
+        </span>
+      </label>
 
       {partyState.split.totalAmount > 0 && (
-        <div className="glass p-4 mb-4" style={{ background: 'var(--bg-surface)' }}>
-          <h2 className="text-center mb-3" style={{ fontSize: '1.1rem' }}>お支払い額（100円単位切上）</h2>
-          <div className="flex flex-col gap-2">
+        <section className="panel-neon" style={{ padding: '14px 16px' }}>
+          <h2 className="disp text-center" style={{ fontSize: '1.05rem', color: 'var(--accent-bright)' }}>ひとりあたり</h2>
+          <p className="text-muted text-center" style={{ fontSize: '0.7rem', marginBottom: 6 }}>100円単位で切り上げ</p>
+          <div className="flex flex-col">
             {partyState.members.map((m) => {
               const amount = result.memberAmounts[m.id] ?? 0;
               const role = partyState.split.roles[m.id] ?? 1.0;
               const roleDef = SPLIT_ROLES.find((r) => r.id === role) ?? SPLIT_ROLES[1];
               return (
-                <div key={m.id} className="flex justify-between items-center" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                <div key={m.id} className="flex justify-between items-center" style={{ padding: '8px 2px', borderBottom: '1px solid rgba(255,213,74,0.25)' }}>
                   <div className="flex flex-col">
-                    <span style={{ fontWeight: 600 }}>{m.name}</span>
-                    <span style={{ fontSize: '0.7rem', color: roleDef.color }}>{roleDef.label}（計{m.totalDrinks}杯）</span>
+                    <span className="disp" style={{ fontSize: '1rem' }}>{m.name}</span>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 900, color: roleColor[roleDef.id] }}>{roleDef.label}（計{m.totalDrinks}杯）</span>
                   </div>
-                  <span style={{ fontSize: '1.25rem', fontWeight: 700, color: amount > 0 ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+                  <span className={amount > 0 ? 'chrome num' : 'num text-muted'} style={{ fontSize: '1.5rem' }}>
                     {formatYen(amount)}
                   </span>
                 </div>
               );
             })}
           </div>
-          <div className="flex justify-between mt-4 text-muted" style={{ fontSize: '0.9rem' }}>
-            <span>集金合計: {formatYen(result.collectedTotal)}</span>
-            <span>余り: {formatYen(result.excess)}</span>
+          <div className="flex justify-between text-muted" style={{ fontSize: '0.82rem', marginTop: 10 }}>
+            <span>集める合計 <b className="num" style={{ color: 'var(--accent-bright)' }}>{formatYen(result.collectedTotal)}</b></span>
+            <span>おつり <b className="num" style={{ color: 'var(--accent-bright)' }}>{formatYen(result.excess)}</b></span>
           </div>
-        </div>
+        </section>
       )}
 
-      <h2 className="mb-3 mt-4 text-muted" style={{ fontSize: '1rem' }}>傾斜配分（支払い割合）</h2>
-      <div className="flex flex-col gap-3">
+      <div>
+        <h2 className="disp" style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', marginTop: 6 }}>支払いの割合</h2>
+        <p className="text-muted" style={{ fontSize: '0.75rem' }}>よく飲んだ人は多めに、あまり飲んでいない人は少なめに</p>
+      </div>
+      <div className="flex flex-col gap-2">
         {partyState.members.map((m) => (
-          <div key={m.id} className="glass p-3 flex justify-between items-center">
-            <span style={{ fontWeight: 600 }}>{m.name}</span>
-            <div style={{ display: 'flex', gap: '0.25rem', background: 'var(--bg-surface)', borderRadius: 8, padding: '0.2rem' }}>
+          <div key={m.id} className="glass flex justify-between items-center" style={{ padding: '8px 8px 8px 14px', gap: 8 }}>
+            <span className="disp" style={{ fontSize: '1rem', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</span>
+            <div className="seg" role="group" aria-label={`${m.name}の支払いの割合`}>
               {SPLIT_ROLES.map((role) => {
                 const isActive = (partyState.split.roles[m.id] ?? 1.0) === role.id;
                 return (
-                  <button
-                    key={role.id}
-                    onClick={() => setRole(m.id, role.id)}
-                    style={{
-                      padding: '0.4rem 0.6rem', borderRadius: 6, border: 'none',
-                      background: isActive ? role.color : 'transparent',
-                      color: isActive ? '#fff' : 'var(--text-secondary)',
-                      fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
-                    }}
-                  >
+                  <button key={role.id} onClick={() => setRole(m.id, role.id)} aria-pressed={isActive} className={isActive ? roleClass[role.id] : undefined}>
                     {role.label}
                   </button>
                 );

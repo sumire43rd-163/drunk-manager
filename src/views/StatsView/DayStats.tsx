@@ -33,12 +33,17 @@ export function DayStats({ historyData, statsDate, onEditParty, onDeleteParty }:
     <div>
       <DateNavigator label={`${y}年 ${m + 1}月 ${d}日`} onPrev={() => changeDate(-1)} onNext={() => changeDate(1)} />
       <div className="mb-4">
-        <StatMetric label="この日の利用額" value={formatYen(totalSpent)} accent caption={`開催回数: ${dayHistory.length}回`} />
+        <StatMetric label="この夜のお会計" value={formatYen(totalSpent)} accent caption={`${dayHistory.length}回の宴`} />
       </div>
-      <MemberStatsList historyArray={dayHistory} />
-      <h3 className="text-muted" style={{ marginBottom: '0.5rem', fontSize: '0.9rem' }}>この日の履歴</h3>
+      <MemberStatsList historyArray={dayHistory} title="この夜の番付" />
+      <h3 className="text-muted" style={{ marginBottom: '0.5rem', fontSize: '0.9rem' }}>この夜の宴</h3>
       <div className="flex flex-col gap-3 mb-4">
-        {dayHistory.length === 0 && <p className="text-center text-muted" style={{ fontSize: '0.9rem' }}>記録がありません</p>}
+        {dayHistory.length === 0 && (
+          <div className="text-center" style={{ padding: '2rem 0' }}>
+            <p className="disp" style={{ fontSize: '1.1rem', color: 'var(--accent-bright)' }}>この日は休肝日でした</p>
+            <p className="text-muted" style={{ fontSize: '0.75rem', marginTop: 4 }}>◀ ▶ で別の日を見てみよう</p>
+          </div>
+        )}
         {sorted.map((p) => {
           const time = new Date(p.startTime).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
           return (

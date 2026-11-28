@@ -17,11 +17,12 @@
 src/
 ├── constants.ts        # FIXED_MEMBERS・DRINK_TYPES・SPLIT_ROLES
 ├── types/index.ts      # 全TypeScript型定義
-├── index.css           # CSS変数 + @layer components（テーマ: 居酒屋アンバー）
+├── index.css           # CSS変数 + @layer components（テーマ: JACKPOT ROYALE）
 ├── context/
 │   └── AppContext.tsx  # グローバル状態（useReducer）。editingExistingPartyフラグあり
 ├── lib/
-│   └── db.ts           # Firestoreの全操作（**ステートレス。groupId は全関数の第一引数**）
+│   ├── db.ts           # Firestoreの全操作（**ステートレス。groupId は全関数の第一引数**）
+│   └── highlights.ts   # 順位・今夜の王・前回の戦績（純粋関数）
 └── views/
     ├── HomeView.tsx
     ├── PartyView/      # MembersTab・SplitTab・SummaryTab
@@ -76,12 +77,18 @@ VITE_FIREBASE_APP_ID
 
 ## デザイン
 
-- テーマ: **DARK ARCADE 居酒屋**（提灯カウンター × 昭和レトロ × ゲーム風キャッチー）。背景 `#0c0805`、アクセント `#f0961a`〜`#d63f1e`、提灯の灯り `#ffb43d`/`#ffcf5e`、立体縁取り `--outline #6e2a06`・厚み影 `--depth #9c2a10`
-- フォント: タイトル `Dela Gothic One`（`--font-display`）/ 本文 `M PLUS Rounded 1c`（`--font-family`）/ ポップ見出し `RocknRoll One`（`--font-pop`）/ 装飾 `Reggae One`（`--font-retro`）。**明朝は使わない**
-- **タイトルロゴは英字 "Drunk" 固定**（和文ロゴ化しない）。`BrandLogo` コンポーネント（`logo-3d` 立体ロゴ＋任意で `lantern` 提灯＋`logo-sub` リボン）に集約。Login/Home/GroupSetup で使用
-- 共通クラス（`src/index.css` の `@layer components`）: `glass`（立体パネル）/ `btn`・`btn-primary`（金の立体）/ `btn-3d`・`btn-3d-dark`（ヒーローCTA）/ `input-field` / `bottom-nav` / `sticker`（進行中）/ `sync-badge`（リアルタイム同期）/ `sec-divider`（点線見出し）/ `seat`（メンバー席）/ `lantern`。**カスタムクラスは必ず `@layer components`**（Tailwind v4）
-- **データの無いUIは出さない**: ログインユーザー↔メンバーの紐付けが未実装のため「自分の席」ハイライトはしない。プレゼンス未実装のため「N人が編集中」の件数は出さず、購読中の事実のみ `sync-badge` で「リアルタイム同期」と表示する
-- デザイン参照モック: `design-preview/arcade.html`（ビルド対象外の静的モック）
+- テーマ: **JACKPOT ROYALE**（紫〜マゼンタのステージ × 金クローム × ピンクネオン。マーキー電球・回転する後光・宝石色）。地 `#12021a`、金 `--accent-gradient`・クローム文字 `--chrome-gradient`、ネオン `--neon #ff3da6`
+- ドリンクの宝石色は `--gem-beer/highball/sour/other` に一元化。色だけで種類を伝えない（番付には凡例 `DrinkLegend` を必ず出す）
+- フォント: ロゴ `Cinzel Decorative`（`--font-logo`）/ 数字 `Cinzel`（`--font-num`）/ 見出し `Kaisei Decol`（`--font-display`）/ 本文 `Zen Kaku Gothic New`（`--font-family`）
+  - Kaisei Decol は長音「ー」を波線で描き「メンバ〜」と誤字に見えるため、`ー` だけ `Choon`（`src/assets/choon.woff2`＝Zen Kaku の1文字サブセット）で上書きしている。`--font-display` 先頭の `'Choon'` を外さないこと
+- **タイトルロゴは英字 "Drunk" 固定**（和文ロゴ化しない）。`BrandLogo`（`logo-3d` クロームロゴ＋任意で王冠＋`logo-sub` リボン）に集約
+- 共通クラス（`src/index.css` の `@layer components`）: `glass`/`panel-gold`/`panel-neon`（パネル）・`btn`/`btn-primary`/`btn-pink`/`btn-danger`（ボタン）・`btn-3d`/`btn-3d-dark`（ヒーローCTA）・`chrome`/`num`/`disp`（文字）・`party-tabs`（タブ）・`seat`/`drink-btn`/`gem-*`（杯数）・`medal-*`・`seg`（支払いの割合）・`dialog`（確認）・`rays`（後光）。**カスタムクラスは必ず `@layer components`**（Tailwind v4）
+- 確認は端末標準の `confirm()` ではなく `ConfirmDialog` を使う（宴を締める・記録を消す・クラブを抜ける・ログアウト・名簿から外す）。背景タップでは閉じない
+- 文言は世界観に合わせて書き換え済み（宴をはじめる／宴の最中／杯数・お会計・名場面タブ／栄光の記録／招待状の合言葉 など）
+- 順位・王冠は `lib/highlights.ts`（メガ込みの杯数で順位、同数は同順位、単独首位のみ王）。杯数タブは席順固定のまま（タップ中にボタン位置を動かさない）
+- **データの無いUIは出さない**: ログインユーザー↔メンバーの紐付けが未実装のため「自分の席」ハイライトはしない。プレゼンス未実装のため人数は出さず「LIVE 同期中」とだけ表示する
+- `prefers-reduced-motion` では装飾アニメーション（電球・後光・掲示板・光の走り）を止める
+- デザイン参照: Claude の Design キャンバス「Drunk リデザイン」の「提案版（全画面）」ページ。`design-preview/arcade.html` は旧テーマの静的モック（参照しない）
 
 ## ワークフロー
 

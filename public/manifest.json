@@ -3,8 +3,8 @@
   "short_name": "Drunk",
   "start_url": "/drunk-manager/",
   "display": "standalone",
-  "background_color": "#120c08",
-  "theme_color": "#120c08",
+  "background_color": "#12021a",
+  "theme_color": "#12021a",
   "icons": [
     {
       "src": "./icon.svg",

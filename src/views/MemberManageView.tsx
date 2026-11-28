@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useRoster } from '../hooks/useRoster';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import type { GroupMember } from '../types';
 
 export function MemberManageView() {
   const { state, dispatch } = useApp();
@@ -12,6 +14,7 @@ export function MemberManageView() {
   const [newName, setNewName] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
+  const [removing, setRemoving] = useState<GroupMember | null>(null);
 
   async function handleAdd() {
     const name = newName.trim();
@@ -31,72 +34,59 @@ export function MemberManageView() {
     setEditName(name);
   }
 
+  const rowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 6px 6px 14px', minHeight: 56 } as const;
+
   return (
     <div className="view">
-      <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
+      <div className="page-head" style={{ gridTemplateColumns: '72px 1fr 72px' }}>
         <button onClick={() => dispatch({ type: 'SET_VIEW', view: 'home' })} className="btn btn-sm">戻る</button>
-        <h2 style={{ flex: 1, textAlign: 'center', margin: 0, fontSize: '1.1rem' }}>メンバー管理</h2>
-        <div style={{ width: 52 }} />
+        <h2 className="page-title chrome chrome-shadow">メンバー名簿</h2>
+        <span />
       </div>
 
-      <div className="glass p-4 mb-4">
-        <div className="flex" style={{ gap: '0.5rem' }}>
-          <input
-            className="input-field"
-            style={{ flex: 1, minWidth: 0 }}
-            placeholder="名前を入力して追加"
-            value={newName}
-            maxLength={20}
-            onChange={(e) => setNewName(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') handleAdd(); }}
-          />
-          <button onClick={handleAdd} className="btn btn-primary">＋追加</button>
-        </div>
+      <div className="panel-gold" style={{ display: 'flex', gap: 8, padding: 12, marginBottom: '0.5rem' }}>
+        <input
+          className="input-field"
+          style={{ flex: 1, minWidth: 0 }}
+          placeholder="新しい仲間の名前"
+          aria-label="新しい仲間の名前"
+          value={newName}
+          maxLength={20}
+          onChange={(e) => setNewName(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') handleAdd(); }}
+        />
+        <button onClick={handleAdd} className="btn btn-pink">＋追加</button>
       </div>
 
       <div className="sec-divider"><span>メンバー（{active.length}人）</span><div className="sec-line" /></div>
       <div className="flex flex-col gap-2 mb-4">
         {active.length === 0 && (
-          <p className="text-muted text-center" style={{ fontSize: '0.85rem' }}>
-            メンバーがいません。上の欄から追加してください。
+          <p className="text-muted text-center" style={{ fontSize: '0.9rem', lineHeight: 1.7, padding: '1.5rem 0' }}>
+            まだ誰もいません。<br />最初の仲間を上から追加しよう。
           </p>
         )}
         {active.map((member) => (
-          <div key={member.id} className="glass p-3 flex justify-between items-center">
+          <div key={member.id} className="glass" style={editingId === member.id ? { ...rowStyle, boxShadow: 'inset 0 0 0 2px var(--accent-color), 0 0 16px rgba(255,213,74,0.35)' } : rowStyle}>
             {editingId === member.id ? (
               <>
                 <input
                   className="input-field"
-                  style={{ flex: 1, minWidth: 0, marginRight: '0.5rem' }}
+                  style={{ flex: 1, minWidth: 0, padding: '0.6rem 0.75rem' }}
                   value={editName}
+                  aria-label="新しい名前"
                   autoFocus
                   maxLength={20}
                   onChange={(e) => setEditName(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') handleRename(member.id); }}
                 />
-                <button onClick={() => handleRename(member.id)} className="btn btn-sm text-accent" style={{ fontWeight: 'bold' }}>保存</button>
+                <button onClick={() => handleRename(member.id)} className="btn btn-sm btn-primary">保存</button>
               </>
             ) : (
               <>
-                <span style={{ fontWeight: 700 }}>{member.name}</span>
-                <div className="flex" style={{ gap: '0.4rem' }}>
-                  <button
-                    onClick={() => startEdit(member.id, member.name)}
-                    className="btn btn-sm btn-ghost text-muted"
-                  >
-                    改名
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (confirm(`${member.name} を名簿から外しますか？\n過去の記録は残り、いつでも戻せます。`)) {
-                        removeMember(member.id);
-                      }
-                    }}
-                    className="btn btn-sm"
-                    style={{ color: 'var(--danger-color)', background: 'transparent', boxShadow: 'none' }}
-                  >
-                    外す
-                  </button>
+                <span className="disp" style={{ fontSize: '1.05rem' }}>{member.name}</span>
+                <div className="flex" style={{ gap: 2 }}>
+                  <button onClick={() => startEdit(member.id, member.name)} className="btn btn-sm btn-ghost">改名</button>
+                  <button onClick={() => setRemoving(member)} className="btn btn-sm btn-ghost" style={{ color: '#ff9dbb' }}>外す</button>
                 </div>
               </>
             )}
@@ -106,16 +96,28 @@ export function MemberManageView() {
 
       {removed.length > 0 && (
         <>
-          <div className="sec-divider"><span>以前いたメンバー</span><div className="sec-line" /></div>
+          <div className="sec-divider" style={{ marginTop: '0.5rem' }}><span>名簿から外したメンバー</span><div className="sec-line" /></div>
+          <p className="text-muted" style={{ fontSize: '0.75rem', margin: '-0.4rem 0.1rem 0.6rem' }}>過去の記録は残っています。いつでも戻せます。</p>
           <div className="flex flex-col gap-2">
             {removed.map((member) => (
-              <div key={member.id} className="glass p-3 flex justify-between items-center" style={{ opacity: 0.55 }}>
-                <span style={{ fontWeight: 700 }}>{member.name}</span>
-                <button onClick={() => restoreMember(member.id)} className="btn btn-sm text-accent" style={{ fontWeight: 'bold' }}>戻す</button>
+              <div key={member.id} className="glass" style={{ ...rowStyle, opacity: 0.55 }}>
+                <span className="disp" style={{ fontSize: '1.05rem' }}>{member.name}</span>
+                <button onClick={() => restoreMember(member.id)} className="btn btn-sm btn-ghost" style={{ color: 'var(--accent-bright)' }}>戻す</button>
               </div>
             ))}
           </div>
         </>
+      )}
+
+      {removing && (
+        <ConfirmDialog
+          danger
+          title={`${removing.name} を名簿から外しますか？`}
+          body={<p className="text-muted" style={{ fontSize: '0.85rem' }}>過去の記録は残り、いつでも戻せます。</p>}
+          confirmLabel="名簿から外す"
+          onConfirm={() => { removeMember(removing.id); setRemoving(null); }}
+          onCancel={() => setRemoving(null)}
+        />
       )}
     </div>
   );

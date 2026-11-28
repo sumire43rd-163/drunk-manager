@@ -1,39 +1,53 @@
 @import "tailwindcss";
 
+/* Kaisei Decol は長音「ー」を波線で描くため「メンバ〜」と誤字に見える。ー だけ角ゴシックで描く */
+@font-face {
+  font-family: 'Choon';
+  font-weight: 700;
+  src: url('./assets/choon.woff2') format('woff2');
+  unicode-range: U+30FC;
+}
+
 :root {
-  /* ── 地・面 ── */
-  --bg-color: #0c0805;
-  --bg-1: #180e07;
-  --bg-surface: #20130a;
-  --bg-surface-2: #2c1a0d;
-  --bg-surface-glass: rgba(32, 19, 10, 0.82);
+  /* ── 地・面（紫〜マゼンタのステージ） ── */
+  --bg-color: #12021a;
+  --bg-1: #3a0638;
+  --bg-surface: #1e0424;
+  --bg-surface-2: #3a0638;
+  --bg-surface-glass: rgba(18, 2, 26, 0.85);
 
   /* ── 文字 ── */
-  --text-primary: #fbedd2;
-  --text-secondary: #b89a72;
-  --text-faint: #8a6e4d;
+  --text-primary: #fff6e0;
+  --text-secondary: #e8d3e4;
+  --text-faint: #c9afc4;
 
-  /* ── アクセント（提灯の灯り〜炭火） ── */
-  --accent-color: #f0961a;
-  --accent-bright: #ffb43d;
-  --accent-gradient: linear-gradient(180deg, #ffd368 0%, #ffb43d 45%, #f0961a 100%);
-  --danger-color: #d63f1e;
-  --success-color: #39d27a;
-  --seal-color: #e23b22;
+  /* ── アクセント（金・ネオンピンク） ── */
+  --accent-color: #ffd54a;
+  --accent-bright: #ffe88a;
+  --accent-gradient: linear-gradient(170deg, #fff6c8 0%, #ffd54a 25%, #c98a0a 50%, #ffe88a 72%, #b07400 100%);
+  --chrome-gradient: linear-gradient(180deg, #ffffff 0%, #ffe88a 22%, #f2b705 45%, #7a4a00 52%, #ffd54a 64%, #fff6c8 82%, #c98a0a 100%);
+  --neon: #ff3da6;
+  --neon-gradient: linear-gradient(135deg, #ff3da6, #b000ff);
+  --danger-color: #ff4d7e;
+  --success-color: #2be39a;
+  --on-gold: #3a0020;
 
-  /* ── 立体（ゲームUI）：縁取り・厚みの影色 ── */
-  --outline: #6e2a06;
-  --depth: #9c2a10;
-  --depth-dark: #0c0805;
+  /* ── ドリンク（宝石色）。凡例と各所の色を揃えるため変数で一元化 ── */
+  --gem-beer: #ffd54a;
+  --gem-highball: #3d8bff;
+  --gem-sour: #2be39a;
+  --gem-other: #ff4d7e;
 
-  --border-color: rgba(255, 180, 61, 0.22);
-  --border-strong: rgba(255, 180, 61, 0.45);
-  --shadow-glass: 0 8px 0 rgba(0, 0, 0, 0.32), 0 14px 28px 0 rgba(0, 0, 0, 0.45);
+  --outline: #5a0030;
+  --depth: #5a0030;
+  --border-color: rgba(255, 213, 74, 0.35);
+  --border-strong: rgba(255, 213, 74, 0.6);
 
-  --font-display: 'Dela Gothic One', cursive;
-  --font-pop: 'RocknRoll One', 'M PLUS Rounded 1c', sans-serif;
-  --font-retro: 'Reggae One', 'M PLUS Rounded 1c', cursive;
-  --font-family: 'M PLUS Rounded 1c', -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-logo: 'Cinzel Decorative', serif;
+  --font-num: 'Cinzel', serif;
+  --font-display: 'Choon', 'Kaisei Decol', serif;
+  --font-pop: 'Choon', 'Kaisei Decol', serif;
+  --font-family: 'Zen Kaku Gothic New', -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
 }
 
 /* リセット類は @layer base に入れる。レイヤー外に置くと @layer components や mt-/mb- などの
@@ -43,11 +57,9 @@
 
 body {
   background-color: var(--bg-color);
-  background-image:
-    radial-gradient(120% 48% at 50% -6%, rgba(255, 180, 61, 0.16) 0%, rgba(214, 63, 30, 0.05) 40%, transparent 64%),
-    radial-gradient(80% 36% at 95% 102%, rgba(214, 63, 30, 0.08) 0%, transparent 60%),
-    repeating-linear-gradient(91deg, transparent 0 17px, rgba(90, 46, 18, 0.14) 18px 19px),
-    linear-gradient(180deg, var(--bg-1), var(--bg-color) 62%);
+  background-image: radial-gradient(90% 560px at 50% 0%, #7a0f5c 0%, #3a0638 50%, #12021a 100%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-family);
   line-height: 1.5;
@@ -59,15 +71,17 @@ body {
   width: 100%;
 }
 
-/* スキャンライン＋ビネット（アーケード感）。操作を妨げないオーバーレイ */
+/* 画面上端のマーキー電球。操作を妨げないオーバーレイ */
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  top: 4px; left: 6px; right: 6px; height: 14px;
   pointer-events: none;
-  z-index: 9999;
-  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 4px);
-  box-shadow: inset 0 0 140px 30px rgba(0, 0, 0, 0.5);
+  z-index: 40;
+  background-image: radial-gradient(circle, #fff4b0 0 3.2px, #ffb800 3.6px 4.4px, transparent 5px);
+  background-size: 18px 14px;
+  filter: drop-shadow(0 0 4px #ffb800);
+  animation: bulbs 0.6s steps(2) infinite;
 }
 
 #root {
@@ -80,361 +94,443 @@ body::before {
   position: relative;
   overflow: hidden;
 }
+
+input::placeholder, textarea::placeholder { color: var(--text-faint); }
 }
 
 @layer components {
-  /* パネル（昔の .glass を立体カードへ） */
-  .glass {
-    background: var(--bg-surface-glass);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 2px solid var(--border-color);
-    border-radius: 18px;
-    box-shadow: var(--shadow-glass);
-  }
-
   .view {
     flex: 1;
     display: flex;
     flex-direction: column;
-    padding: 1.5rem;
+    padding: 1.75rem 1rem 1.5rem;
     overflow-y: auto;
     animation: fadeIn 0.3s ease-out;
   }
 
-  /* 通常ボタン（暗トーンの立体小ボタン） */
+  /* パネル */
+  .glass {
+    background: var(--bg-surface-glass);
+    border: none;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.45);
+  }
+  .panel-gold {
+    border-radius: 16px;
+    background: linear-gradient(180deg, #3a0638, #12021a);
+    box-shadow: inset 0 0 0 2px var(--accent-color), 0 0 22px rgba(255, 213, 74, 0.28);
+  }
+  .panel-neon {
+    border-radius: 16px;
+    background: linear-gradient(180deg, #3a0638, #12021a);
+    box-shadow: inset 0 0 0 2px var(--neon), 0 0 24px rgba(255, 61, 166, 0.4);
+  }
+
+  /* 金のクローム文字 */
+  .chrome {
+    background: var(--chrome-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .chrome-shadow { filter: drop-shadow(0 2px 0 #5a0030); }
+  .neon-text { text-shadow: 0 0 6px var(--neon), 0 0 18px var(--neon); color: #ffe1f1; }
+  .num { font-family: var(--font-num); font-weight: 900; }
+  .disp { font-family: var(--font-display); font-weight: 700; }
+
+  /* ボタン */
   .btn {
-    background: linear-gradient(180deg, var(--bg-surface-2), var(--bg-surface));
-    color: var(--text-primary);
-    border: 2px solid var(--border-color);
-    padding: 0.7rem 1.4rem;
-    border-radius: 13px;
-    font-size: 1rem;
-    font-weight: 700;
-    font-family: var(--font-family);
-    cursor: pointer;
-    transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.1s ease;
+    min-height: 44px;
+    border: none;
+    border-radius: 12px;
+    padding: 0 1rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 44px;
+    background: transparent;
+    color: var(--accent-bright);
+    box-shadow: inset 0 0 0 1.5px var(--accent-color);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
     touch-action: manipulation;
-    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
-    &:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); opacity: 0.95; }
+    text-decoration: none;
+    transition: transform 0.08s ease, opacity 0.08s ease;
+    &:active { transform: translateY(2px); opacity: 0.9; }
+    &:disabled { opacity: 0.5; }
   }
-
-  /* 主CTA：金の立体ボタン（btn-primary を使う全画面が自動で派手に） */
   .btn-primary {
     background: var(--accent-gradient);
-    border: 2px solid var(--outline);
-    color: #3a1402;
-    box-shadow: 0 6px 0 var(--depth), 0 11px 20px rgba(0, 0, 0, 0.4);
-    &:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--depth), 0 5px 10px rgba(0, 0, 0, 0.4); opacity: 1; }
+    color: var(--on-gold);
+    box-shadow: 0 0 14px rgba(255, 213, 74, 0.5);
   }
+  .btn-pink {
+    background: var(--neon-gradient);
+    color: #fff;
+    box-shadow: 0 0 0 1.5px var(--accent-color), 0 0 16px rgba(255, 61, 166, 0.6);
+  }
+  .btn-danger {
+    background: linear-gradient(160deg, #ff4d7e, #8a0030);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(255, 77, 126, 0.55);
+  }
+  .btn-danger-line { color: #ff9dbb; box-shadow: inset 0 0 0 1.5px var(--danger-color); }
+  .btn-sm { min-height: 40px; padding: 0 0.75rem; font-size: 0.85rem; }
+  .btn-ghost { box-shadow: none; color: var(--text-secondary); background: transparent; }
+  .btn-dashed { box-shadow: none; outline: 1.5px dashed rgba(255, 213, 74, 0.7); outline-offset: -1.5px; }
+  .btn-dashed-danger { box-shadow: none; color: #ff9dbb; outline: 1.5px dashed var(--danger-color); outline-offset: -1.5px; }
 
-  /* 汎用の大きな立体ボタン（ヒーローCTA用） */
+  /* ヒーローCTA：金＋ネオンの縁、光が走る */
   .btn-3d {
+    position: relative;
+    overflow: hidden;
     width: 100%;
     text-align: left;
-    border: 3px solid var(--outline);
+    border: none;
     border-radius: 18px;
-    padding: 1.1rem 1.1rem 1rem;
-    color: #3a1402;
+    padding: 1.15rem 1.25rem;
+    color: var(--on-gold);
     background: var(--accent-gradient);
-    box-shadow: 0 7px 0 var(--depth), 0 12px 18px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 3px var(--bg-color), 0 0 0 6px var(--neon), 0 0 34px rgba(255, 61, 166, 0.7), 0 0 60px rgba(255, 213, 74, 0.35);
     font-family: var(--font-family);
     cursor: pointer;
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    &:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--depth), 0 5px 10px rgba(0, 0, 0, 0.4); }
+    transition: transform 0.08s ease;
+    &:active { transform: scale(0.98); }
+    &::after {
+      content: ""; position: absolute; top: 0; left: -60%; width: 45%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+      animation: sheen 2.4s infinite;
+    }
   }
   .btn-3d-dark {
-    background: linear-gradient(180deg, var(--bg-surface-2), var(--bg-surface));
-    border-color: var(--depth-dark);
+    background: linear-gradient(180deg, #3a0638, #12021a);
     color: var(--text-primary);
-    box-shadow: 0 6px 0 var(--depth-dark), 0 10px 16px rgba(0, 0, 0, 0.4);
-    &:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--depth-dark), 0 5px 10px rgba(0, 0, 0, 0.35); }
+    box-shadow: inset 0 0 0 2px var(--accent-color), 0 0 18px rgba(255, 213, 74, 0.25);
+    &::after { display: none; }
   }
-  .btn-3d .btn-3d-title { font-family: var(--font-display); font-size: 1.25rem; letter-spacing: 0.01em; line-height: 1.15; }
-  .btn-3d .btn-3d-sub { font-weight: 700; font-size: 0.72rem; margin-top: 0.3rem; color: #6e2a06; }
-  .btn-3d-dark .btn-3d-sub { color: var(--text-faint); }
-  .btn-3d .btn-3d-ic { font-size: 2rem; flex: none; }
-
-  .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.85rem; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); &:active { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); } }
-  .btn-ghost { border: none; background: transparent; box-shadow: none; &:active { box-shadow: none; } }
-  .btn-dashed { border: 2px dashed var(--border-color); background: transparent; box-shadow: none; &:active { box-shadow: none; } }
-  .btn-dashed-danger { border: 2px dashed var(--danger-color); background: transparent; color: var(--danger-color); box-shadow: none; &:active { box-shadow: none; } }
+  .btn-3d .btn-3d-title { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; line-height: 1.2; }
+  .btn-3d-dark .btn-3d-title { font-size: 1.15rem; }
+  .btn-3d .btn-3d-sub { display: block; font-weight: 900; font-size: 0.8rem; margin-top: 0.25rem; }
+  .btn-3d-dark .btn-3d-sub { font-weight: 500; color: var(--text-secondary); }
+  .btn-3d .btn-3d-ic { flex: none; display: grid; place-items: center; }
 
   .text-muted { color: var(--text-secondary); }
-  .text-accent { color: var(--accent-color); }
+  .text-accent { color: var(--accent-bright); }
 
   .input-field {
-    background: rgba(0, 0, 0, 0.22);
-    border: 2px solid var(--border-color);
+    background: var(--bg-color);
+    border: none;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.5);
     color: var(--text-primary);
     padding: 0.75rem;
     border-radius: 12px;
     font-family: var(--font-family);
+    font-weight: 700;
     font-size: 1rem;
-    &:focus { outline: none; border-color: var(--accent-bright); box-shadow: 0 0 0 3px rgba(255, 180, 61, 0.18); }
+    &:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent-color), 0 0 12px rgba(255, 213, 74, 0.35); }
   }
 
-  .bottom-nav {
-    display: flex;
-    justify-content: space-around;
-    padding: 0.75rem 0.5rem;
-    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
-    background: rgba(12, 8, 5, 0.86);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 2px solid var(--border-color);
-    position: sticky;
-    bottom: 0;
-    z-index: 100;
-  }
-
-  /* ── ブランド：Drunk 立体ロゴ ── */
+  /* ── ブランド：Drunk クロームロゴ ── */
   .logo-3d {
-    font-family: var(--font-display);
-    color: #ffcf5e;
-    line-height: 1.1;
-    -webkit-text-stroke: 2px var(--outline);
-    text-shadow:
-      0 2px 0 #b9460f, 0 4px 0 var(--depth),
-      0 6px 0 #7a1f0a, 0 8px 12px rgba(0, 0, 0, 0.5),
-      0 0 22px rgba(255, 180, 61, 0.4);
-    transform: rotate(-1deg);
+    font-family: var(--font-logo);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    background: var(--chrome-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 0 #5a0030) drop-shadow(0 0 22px rgba(255, 61, 166, 0.7));
   }
   .logo-sub {
     display: inline-block;
-    font-family: var(--font-pop);
-    font-size: 0.7rem;
-    letter-spacing: 0.32em;
-    color: #3a1402;
-    background: var(--accent-gradient);
-    padding: 0.25rem 1rem;
-    border-radius: 999px;
-    border: 2px solid var(--outline);
-    box-shadow: 0 3px 0 var(--outline);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #fff;
+    background: var(--neon-gradient);
+    padding: 0.35rem 1.1rem;
+    border-radius: 4px;
+    box-shadow: 0 0 0 1.5px var(--accent-color), 0 0 14px rgba(255, 61, 166, 0.6);
   }
+  .crown-mark { filter: drop-shadow(0 0 10px rgba(255, 213, 74, 0.8)); }
+  .crown-pulse { animation: crownGlow 1.4s ease-in-out infinite; }
 
-  /* 提灯 */
-  .lantern {
-    width: 66px; height: 82px; margin: 0 auto 0.4rem; position: relative; border-radius: 50% / 42%;
-    background: radial-gradient(60% 50% at 50% 45%, rgba(255, 214, 120, 0.95), rgba(240, 150, 26, 0.9) 55%, #b9460f 100%);
-    box-shadow: 0 0 46px 7px rgba(255, 180, 61, 0.5), inset 0 -7px 22px rgba(120, 30, 0, 0.6);
-    animation: flicker 4s ease-in-out infinite;
-  }
-  .lantern::after {
-    content: "呑"; position: absolute; inset: 0; display: grid; place-items: center;
-    font-family: var(--font-retro); font-size: 2rem; color: #7a1606;
+  /* 後光（ロゴや殿堂入りの背後でゆっくり回る） */
+  .rays {
+    position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px;
+    pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 213, 74, 0.22) 0deg 9deg, transparent 9deg 18deg, rgba(255, 61, 166, 0.16) 18deg 27deg, transparent 27deg 36deg);
+    -webkit-mask: radial-gradient(circle, #000 0%, transparent 60%);
+    mask: radial-gradient(circle, #000 0%, transparent 60%);
+    animation: spin 26s linear infinite;
   }
 
   /* 進行中ステッカー */
   .sticker {
-    display: inline-flex; align-items: center; gap: 0.4rem;
-    font-family: var(--font-pop); font-size: 0.72rem; color: #06371b;
-    background: var(--success-color); padding: 0.35rem 0.7rem; border-radius: 10px;
-    border: 2px solid #064d27; box-shadow: 0 3px 0 #064d27;
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    font-weight: 900; font-size: 0.8rem; color: #fff;
+    background: linear-gradient(135deg, #1fcb7a, #0b7a48); padding: 0.35rem 0.85rem; border-radius: 6px;
+    box-shadow: 0 0 0 1.5px var(--accent-color), 0 0 14px rgba(43, 227, 154, 0.5);
   }
-  .sticker-dot { width: 7px; height: 7px; border-radius: 50%; background: #06371b; animation: pulse 1.3s infinite; }
+  .sticker-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: pulse 1.3s infinite; }
 
-  /* リアルタイム同期バッジ（プレゼンス件数は出さない＝事実整合） */
   .sync-badge {
     display: inline-flex; align-items: center; gap: 0.4rem;
-    font-size: 0.7rem; font-weight: 700; color: var(--success-color);
+    font-size: 0.7rem; font-weight: 900; color: #b6f5d6;
   }
-  .sync-badge .sticker-dot { background: var(--success-color); box-shadow: 0 0 0 3px rgba(57, 210, 122, 0.18); }
+  .sync-badge .sticker-dot { background: var(--success-color); box-shadow: 0 0 8px var(--success-color); }
 
-  /* セクション見出し（点線の暖簾） */
-  .sec-divider { display: flex; align-items: center; gap: 0.7rem; margin: 2.2rem 0.2rem 1rem; }
-  .sec-divider span { font-family: var(--font-pop); font-size: 0.8rem; color: var(--text-secondary); letter-spacing: 0.12em; white-space: nowrap; }
-  .sec-divider .sec-line { flex: 1; height: 2px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 10px); }
+  /* 電光掲示板 */
+  .ticker-wrap { overflow: hidden; border-top: 2px solid var(--accent-color); border-bottom: 2px solid var(--accent-color); background: var(--bg-color); padding: 0.3rem 0; }
+  .ticker { display: inline-block; white-space: nowrap; font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; color: var(--accent-bright); animation: tick 14s linear infinite; }
 
-  /* 飲み会中のタブ（メンバー/割り勘/要約）：上部の金ピルタブ */
-  .party-tabs { display: flex; gap: 7px; margin: 0.25rem 0 1rem; }
+  /* セクション見出し */
+  .sec-divider { display: flex; align-items: center; gap: 0.6rem; margin: 1.6rem 0.1rem 0.8rem; }
+  .sec-divider span { font-family: var(--font-display); font-weight: 700; font-size: 0.9rem; color: var(--accent-bright); white-space: nowrap; }
+  .sec-divider .sec-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--accent-color), transparent); }
+
+  /* 画面ヘッダー（左ボタン / タイトル / 右ボタン） */
+  .page-head { display: grid; grid-template-columns: 96px 1fr 72px; align-items: center; gap: 6px; margin-bottom: 0.75rem; }
+  .page-title { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; text-align: center; line-height: 1.2; }
+
+  /* タブ（飲み会中・ダッシュボード共通） */
+  .party-tabs {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px;
+    padding: 4px; margin: 0.25rem 0 1rem; border-radius: 13px;
+    background: rgba(18, 2, 26, 0.7); box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.4);
+  }
   .party-tabs button {
-    flex: 1; border: 2px solid var(--depth-dark);
-    background: linear-gradient(180deg, var(--bg-surface-2), var(--bg-surface));
-    color: var(--text-secondary); font-family: var(--font-pop); font-size: 0.82rem;
-    padding: 0.7rem 0.25rem; border-radius: 13px; cursor: pointer;
-    box-shadow: 0 4px 0 var(--depth-dark);
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
-    &:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--depth-dark); }
+    height: 40px; border: none; border-radius: 10px; background: transparent;
+    color: var(--text-secondary); font-family: var(--font-display); font-weight: 700; font-size: 0.85rem;
+    white-space: nowrap; cursor: pointer;
   }
-  .party-tabs button.on { background: var(--accent-gradient); color: #3a1402; border-color: var(--outline); box-shadow: 0 4px 0 var(--depth); }
+  .party-tabs button.on { background: var(--accent-gradient); color: var(--on-gold); }
 
-  /* メンバー席（カウンターの一席）。※ユーザー↔メンバー紐付けが無いため "you" 強調はしない */
-  .seat {
-    border-radius: 18px; padding: 0.9rem; border: 2px solid var(--border-color);
-    background: linear-gradient(180deg, var(--bg-surface-2), var(--bg-surface));
-    box-shadow: 0 7px 0 rgba(0, 0, 0, 0.35);
+  /* メンバー席 */
+  .seat { border-radius: 16px; padding: 0.75rem; background: var(--bg-surface-glass); box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.45); }
+  .seat.mega { box-shadow: inset 0 0 0 1.5px rgba(255, 61, 166, 0.6), 0 0 14px rgba(255, 61, 166, 0.2); }
+  .seat-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.5rem; margin-bottom: 0.65rem; border-bottom: 2px dotted rgba(255, 213, 74, 0.35); }
+
+  /* ドリンクボタン（宝石） */
+  .drink-btn {
+    height: 76px; border: none; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: #fff; font-family: var(--font-family); cursor: pointer; touch-action: manipulation;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 0 -6px 10px rgba(0, 0, 0, 0.35), 0 3px 0 rgba(0, 0, 0, 0.45);
+    transition: transform 0.07s ease;
+    &:active { transform: translateY(2px) scale(0.97); }
   }
+  .drink-btn .dl { font-size: 0.65rem; font-weight: 900; line-height: 1; pointer-events: none; }
+  .drink-btn .dc { font-family: var(--font-num); font-weight: 900; font-size: 1.3rem; line-height: 1.1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); pointer-events: none; }
+  .drink-btn.off { background: rgba(255, 255, 255, 0.04) !important; box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.25); color: var(--text-faint); }
+  .drink-btn.mega { background: linear-gradient(160deg, #ff3da6, #7a0050) !important; box-shadow: inset 0 0 0 2px #ff8fc8, inset 0 -6px 10px rgba(0, 0, 0, 0.35), 0 0 12px rgba(255, 61, 166, 0.55); color: #fff; }
+  .drink-btn.mega.off { background: rgba(255, 61, 166, 0.06) !important; box-shadow: inset 0 0 0 1.5px rgba(255, 61, 166, 0.55); color: #f2b6d6; }
+  .gem-beer { background: linear-gradient(160deg, #ffd54a, #c27a00); }
+  .gem-highball { background: linear-gradient(160deg, #3d8bff, #0a2e8a); }
+  .gem-sour { background: linear-gradient(160deg, #2be39a, #06704a); }
+  .gem-other { background: linear-gradient(160deg, #ff4d7e, #8a0030); }
+
+  .mega-toggle {
+    min-height: 40px; border: none; border-radius: 10px; padding: 0 14px; background: transparent;
+    color: var(--text-secondary); box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.4);
+    font-family: var(--font-num); font-weight: 900; font-size: 0.8rem; cursor: pointer;
+  }
+  .mega-toggle.on { background: var(--neon-gradient); color: #fff; box-shadow: 0 0 0 1.5px var(--accent-color), 0 0 18px rgba(255, 61, 166, 0.8); animation: neonFlash 1s ease-in-out infinite; }
+
+  /* 順位メダル */
+  .medal { width: 24px; height: 24px; flex: none; border-radius: 50%; display: inline-grid; place-items: center; color: var(--on-gold); font-family: var(--font-num); font-weight: 900; font-size: 0.75rem; }
+  .medal-1 { background: linear-gradient(160deg, #fff6c8, #ffd54a 45%, #b07400); box-shadow: 0 0 10px rgba(255, 213, 74, 0.8); }
+  .medal-2 { background: linear-gradient(160deg, #ffffff, #c9ced8 45%, #7d8596); }
+  .medal-3 { background: linear-gradient(160deg, #ffd9b0, #d98a4a 45%, #8a4a1a); }
+  .medal-0 { background: rgba(255, 255, 255, 0.08); color: var(--text-faint); }
+
+  /* 色と種類の凡例 */
+  .legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.3rem 0.75rem; font-size: 0.7rem; color: var(--text-secondary); }
+  .legend span, .drink-chip { display: inline-flex; align-items: center; gap: 4px; }
+  .legend i, .drink-chip i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; flex: none; }
+  .drink-chip { font-family: var(--font-num); font-weight: 900; margin-right: 0.55rem; }
+
+  /* 支払い割合のセグメント */
+  .seg { display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: var(--bg-color); }
+  .seg button { min-width: 44px; height: 36px; border: none; border-radius: 8px; padding: 0 8px; background: transparent; color: var(--text-secondary); font-family: var(--font-family); font-size: 0.75rem; font-weight: 900; cursor: pointer; }
+  .seg button.r-more { background: linear-gradient(160deg, #ff4d7e, #8a0030); color: #fff; }
+  .seg button.r-norm { background: linear-gradient(160deg, #fff6c8, #ffd54a 45%, #b07400); color: var(--on-gold); }
+  .seg button.r-less { background: linear-gradient(160deg, #2be39a, #06704a); color: #fff; }
+  .seg button.r-zero { background: linear-gradient(160deg, #c9ced8, #7d8596); color: var(--bg-color); }
+
+  /* 確認ダイアログ（端末標準の confirm の置き換え） */
+  .dialog-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(12, 5, 16, 0.92); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1.25rem; animation: fadeIn 0.15s ease-out; }
+  .dialog {
+    position: relative; overflow: hidden; width: 100%; max-width: 380px; border-radius: 22px;
+    display: flex; flex-direction: column; align-items: center; gap: 0.85rem; padding: 2rem 1.25rem 1.25rem; text-align: center;
+    background: linear-gradient(180deg, #5a0a48 0%, #2a0530 55%, #12021a 100%);
+    box-shadow: inset 0 0 0 2px var(--accent-color), 0 0 0 6px #0c0510, 0 0 0 8px var(--neon), 0 0 40px rgba(255, 61, 166, 0.55);
+  }
+  .dialog.danger { background: linear-gradient(180deg, #3a0638, #12021a); box-shadow: inset 0 0 0 2px var(--danger-color), 0 0 30px rgba(255, 77, 126, 0.45); }
+  .dialog .btn { width: 100%; min-height: 52px; font-size: 1.05rem; }
+
+  /* 表彰台 */
+  .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; }
+  .podium-block { width: 100%; border-radius: 10px 10px 4px 4px; display: grid; place-items: center; color: var(--on-gold); font-family: var(--font-logo); font-weight: 900; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), inset 0 -8px 12px rgba(0, 0, 0, 0.3); }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes flicker {
-  0%, 100% { box-shadow: 0 0 46px 7px rgba(255, 180, 61, 0.5), inset 0 -7px 22px rgba(120, 30, 0, 0.6); }
-  50% { box-shadow: 0 0 58px 11px rgba(255, 180, 61, 0.7), inset 0 -7px 22px rgba(120, 30, 0, 0.6); }
-}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes bulbs { to { background-position: 18px 0; } }
+@keyframes sheen { 0% { left: -60%; } 55%, 100% { left: 130%; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes neonFlash { 50% { box-shadow: 0 0 0 1.5px #fff, 0 0 30px rgba(255, 61, 166, 1); } }
+@keyframes crownGlow { 50% { filter: drop-shadow(0 0 22px rgba(255, 213, 74, 1)); transform: scale(1.06); } }
 
-/* ── 据え置きモード（卓上に置きっぱなしの全員分カウンター）──
-   酔った指でも外さないことが最優先。押せる面を最大化し、メガは金ぴかで別物に見せる。 */
+/* ── 据え置きモード（テーブルモード）──
+   酔った指でも外さないことが最優先。押せる面を最大化し、メガはネオンで別物に見せる。 */
 @layer components {
   .station {
     position: fixed; inset: 0; z-index: 50;
     display: flex; flex-direction: column; gap: 0.6rem;
-    padding: max(0.7rem, env(safe-area-inset-top)) 0.7rem max(0.6rem, env(safe-area-inset-bottom));
-    background: radial-gradient(120% 50% at 50% -10%, rgba(255, 180, 61, 0.18), transparent 60%), var(--bg-color);
+    padding: max(1.5rem, env(safe-area-inset-top)) 0.7rem max(0.6rem, env(safe-area-inset-bottom));
+    background: radial-gradient(90% 420px at 50% 0%, #7a0f5c 0%, #3a0638 50%, #12021a 100%), var(--bg-color);
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     touch-action: manipulation; overflow: hidden;
   }
+  .station::before {
+    content: ""; position: absolute; top: 4px; left: 6px; right: 6px; height: 14px; pointer-events: none;
+    background-image: radial-gradient(circle, #fff4b0 0 3.2px, #ffb800 3.6px 4.4px, transparent 5px);
+    background-size: 18px 14px; filter: drop-shadow(0 0 4px #ffb800); animation: bulbs 0.6s steps(2) infinite;
+  }
   .st-head { display: flex; align-items: center; gap: 0.6rem; flex: none; }
-  .st-total { flex: 1; text-align: center; font-family: var(--font-pop); color: var(--text-secondary); font-size: 0.95rem; }
-  .st-total b { font-family: var(--font-display); color: #ffcf5e; font-size: 1.5rem; font-weight: 400; }
+  .st-total { flex: 1; text-align: center; font-weight: 700; color: var(--text-primary); font-size: 0.9rem; }
+  .st-total b { font-family: var(--font-num); font-weight: 900; font-size: 1.6rem; background: var(--chrome-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .st-exit {
-    position: relative; overflow: hidden; flex: none;
-    border: 2px solid var(--border-color); border-radius: 12px; background: var(--bg-surface);
-    color: var(--text-faint); font: 700 0.72rem var(--font-family); padding: 0.55rem 0.7rem;
+    position: relative; overflow: hidden; flex: none; min-height: 44px;
+    border: none; border-radius: 10px; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.5);
+    color: var(--text-secondary); font: 700 0.75rem var(--font-family); padding: 0 0.75rem;
   }
   .st-exit span { position: relative; }
-  .st-exit::before { content: ''; position: absolute; inset: 0; width: 0; background: var(--danger-color); }
-  .st-exit.holding { color: #fff; }
+  .st-exit::before { content: ''; position: absolute; inset: 0; width: 0; background: var(--accent-gradient); }
+  .st-exit.holding { color: var(--on-gold); }
   .st-exit.holding::before { width: 100%; transition: width var(--hold) linear; }
 
-  .st-grid {
-    flex: 1; min-height: 0;
-    display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0.6rem;
-  }
+  .st-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0.6rem; }
   /* 人数が奇数のとき最後の1人は横長にして空きマスを作らない */
   .st-tile:last-child:nth-child(odd) { grid-column: span 2; }
-
-  .st-tile {
-    min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0.45rem; padding: 0.45rem;
-    border: 3px solid var(--outline); border-radius: 20px;
-    background: linear-gradient(180deg, var(--bg-surface-2), var(--bg-surface));
-    box-shadow: 0 6px 0 var(--depth-dark), 0 10px 18px rgba(0, 0, 0, 0.45);
-  }
+  .st-tile { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0.4rem; }
   .st-plus {
     position: relative; flex: 1; min-height: 0; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    border: 2px solid var(--border-strong); border-radius: 15px;
-    background: radial-gradient(90% 80% at 50% 30%, rgba(255, 180, 61, 0.14), transparent 70%), rgba(0, 0, 0, 0.18);
-    color: var(--text-primary); font-family: var(--font-family);
-    transition: transform 0.07s ease, background 0.07s ease;
-    &:active { transform: scale(0.96); background: rgba(255, 180, 61, 0.22); }
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+    border: none; border-radius: 18px; padding: 0.7rem 0.85rem 0.55rem;
+    background: linear-gradient(180deg, #5a0a48, #2a0530);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.55), 0 4px 0 rgba(0, 0, 0, 0.4);
+    color: var(--text-primary); font-family: var(--font-family); text-align: left;
+    transition: transform 0.07s ease;
+    &:active { transform: scale(0.97); }
   }
-  .st-name { font: 1.15rem var(--font-pop); line-height: 1.1; }
-  .st-count { font-family: var(--font-display); font-size: clamp(2.6rem, 11vh, 4.6rem); line-height: 1; color: #ffcf5e;
-    -webkit-text-stroke: 2px var(--outline); text-shadow: 0 3px 0 var(--depth), 0 0 18px rgba(255, 180, 61, 0.35); }
-  .st-count small { font-size: 0.32em; margin-left: 0.1em; -webkit-text-stroke: 0; }
-  .st-mega-count { font-size: 0.75rem; font-weight: 700; color: #ffd84a; min-height: 1.1em; }
+  .st-plus.king { box-shadow: inset 0 0 0 2px var(--accent-color), 0 0 22px rgba(255, 213, 74, 0.5), 0 4px 0 rgba(0, 0, 0, 0.4); }
+  .st-name { display: flex; align-items: center; gap: 6px; font: 700 1.1rem var(--font-display); line-height: 1.1; }
+  .st-count { font-family: var(--font-num); font-weight: 900; font-size: clamp(2.4rem, 10vh, 4.2rem); line-height: 0.95;
+    background: var(--chrome-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .st-count small { font-family: var(--font-family); font-size: 0.3em; margin-left: 0.15em; -webkit-text-fill-color: var(--text-primary); }
+  .st-mega-count { font-size: 0.7rem; font-weight: 900; color: #ff9dd0; min-height: 1.1em; }
 
-  .st-row { display: flex; gap: 0.45rem; flex: none; height: clamp(3rem, 8.5vh, 3.8rem); }
+  .st-row { display: flex; gap: 0.4rem; flex: none; height: clamp(2.75rem, 7.5vh, 3.4rem); }
   .st-chip {
-    flex: 0 0 36%; display: flex; align-items: center; justify-content: center; gap: 0.15rem;
-    border: 2px solid var(--border-color); border-radius: 13px; background: rgba(0, 0, 0, 0.25);
-    color: var(--text-secondary); font: 700 0.7rem var(--font-family); min-width: 0;
+    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px;
+    border: none; border-radius: 10px; background: var(--bg-color); box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.45);
+    color: var(--text-primary); font: 900 0.72rem var(--font-family); white-space: nowrap;
     &:active { transform: translateY(2px); }
   }
-  .st-chip-emoji { font-size: 1.45rem; }
-  .st-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* 横長タイルでは種類名まで出す余裕がある。2列タイルでは絵文字だけで十分伝わる */
-  .st-tile:not(:last-child:nth-child(odd)) .st-chip-name { display: none; }
-
+  .st-chip i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .st-chip-name { overflow: hidden; text-overflow: ellipsis; }
   .st-mega {
-    flex: 1; position: relative; overflow: hidden;
-    display: flex; align-items: center; justify-content: center; gap: 0.25rem;
-    border: 3px solid #7a4a00; border-radius: 13px;
-    background: linear-gradient(180deg, #fff6b8 0%, #ffd84a 30%, #f5a800 62%, #c97a00 100%);
-    color: #4a2500; font: 1.05rem var(--font-display); letter-spacing: 0.02em;
-    box-shadow: 0 5px 0 #8a5200, 0 0 16px rgba(255, 216, 74, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7);
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
-    transition: transform 0.07s ease, box-shadow 0.07s ease;
-    &:active { transform: translateY(4px); box-shadow: 0 1px 0 #8a5200, 0 0 26px rgba(255, 216, 74, 0.9); }
+    flex: none; position: relative; overflow: hidden; padding: 0 0.7rem;
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    border: none; border-radius: 10px; background: var(--neon-gradient); color: #fff;
+    box-shadow: 0 0 0 1.5px var(--accent-color), 0 0 12px rgba(255, 61, 166, 0.6);
+    font: 900 0.75rem var(--font-num); white-space: nowrap;
+    &:active { transform: translateY(2px); }
   }
-  .st-mega b { font-size: 1.25rem; font-weight: 400; }
-  /* 2列タイルは幅が足りないので MEGA と +1 を2段に積む */
-  .st-tile:not(:last-child:nth-child(odd)) .st-mega { flex-direction: column; gap: 0; line-height: 1; font-size: 0.95rem; }
-  .st-tile:not(:last-child:nth-child(odd)) .st-mega b { font-size: 1.15rem; }
-  /* 常に光が走って「押したくなる」ボタンにする */
+  .st-mega b { font-size: 0.85rem; }
   .st-mega::after {
     content: ''; position: absolute; top: -20%; bottom: -20%; width: 35%; left: -60%;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.85), transparent);
-    transform: skewX(-18deg); animation: st-shine 2.6s ease-in-out infinite;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+    transform: skewX(-18deg); animation: sheen 2.6s ease-in-out infinite;
   }
 
-  .st-ring { position: absolute; inset: -2px; border-radius: 15px; border: 4px solid #ffb43d; pointer-events: none; animation: st-ring 0.5s ease-out forwards; }
-  .st-ring.mega { border-color: #ffe27a; box-shadow: 0 0 30px #ffd84a, inset 0 0 30px rgba(255, 216, 74, 0.6); animation-duration: 0.9s; }
-  .st-pop { position: absolute; top: 18%; pointer-events: none; font: 2.4rem var(--font-display); color: #ffcf5e;
-    -webkit-text-stroke: 2px var(--outline); animation: st-pop 0.7s ease-out forwards; }
-  .st-pop.mega { color: #fff3a0; font-size: 2.1rem; animation-duration: 1.1s; }
+  .st-ring { position: absolute; inset: 0; border-radius: 18px; border: 3px solid var(--accent-color); pointer-events: none; animation: st-ring 0.5s ease-out forwards; }
+  .st-ring.mega { border-color: var(--neon); box-shadow: 0 0 30px var(--neon), inset 0 0 30px rgba(255, 61, 166, 0.5); animation-duration: 0.9s; }
+  .st-pop { position: absolute; right: 12px; top: 8px; pointer-events: none; font: 900 1.7rem var(--font-num); color: var(--accent-bright);
+    text-shadow: 0 0 12px var(--accent-color), 0 2px 0 #5a0030; animation: st-pop 0.7s ease-out forwards; }
+  .st-pop.mega { color: #fff; text-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon); font-size: 1.4rem; animation-duration: 1.1s; }
 
   .st-toast-slot { flex: none; height: 3.4rem; }
   .st-toast {
     height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
-    padding: 0 0.5rem 0 1rem; border-radius: 14px; border: 2px solid var(--border-strong); background: var(--bg-surface-2);
-    font-weight: 700; font-size: 0.95rem; animation: fadeIn 0.15s ease-out;
+    padding: 0 0.4rem 0 1rem; border-radius: 14px; background: rgba(18, 2, 26, 0.95);
+    box-shadow: inset 0 0 0 2px var(--accent-color), 0 0 18px rgba(255, 213, 74, 0.35);
+    font-weight: 900; font-size: 0.95rem; animation: fadeIn 0.15s ease-out;
   }
-  .st-toast-mega { color: #ffd84a; margin-right: 0.15rem; }
+  .st-toast.mega { box-shadow: inset 0 0 0 2px var(--neon), 0 0 22px rgba(255, 61, 166, 0.6); }
+  .st-toast-mega { display: inline-block; padding: 1px 6px; margin: 0 4px; border-radius: 4px; background: var(--neon-gradient); font-size: 0.7rem; color: #fff; }
   .st-undo {
-    height: calc(100% - 0.7rem); padding: 0 1.1rem; border-radius: 11px; border: 2px solid var(--outline);
-    background: var(--accent-gradient); color: #3a1402; font: 700 0.95rem var(--font-family); box-shadow: 0 3px 0 var(--depth);
-    &:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--depth); }
+    height: calc(100% - 0.8rem); padding: 0 1.1rem; border: none; border-radius: 10px;
+    background: var(--accent-gradient); color: var(--on-gold); font: 700 0.95rem var(--font-display);
+    &:active { transform: translateY(2px); }
   }
 
   .st-flash {
-    position: fixed; inset: 0; z-index: 60; pointer-events: none;
-    display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 50%, rgba(255, 236, 140, 0.75), rgba(255, 170, 0, 0.25) 45%, transparent 75%);
-    animation: st-flash-bg 1.4s ease-out forwards;
+    position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 61, 166, 0.55), rgba(18, 2, 26, 0.55) 60%);
+    animation: st-flash-bg 1.6s ease-out forwards;
   }
+  .st-flash .rays { background: repeating-conic-gradient(from 0deg, rgba(255, 213, 74, 0.55) 0deg 7deg, transparent 7deg 14deg, rgba(255, 61, 166, 0.45) 14deg 21deg, transparent 21deg 28deg); animation-duration: 5s; }
+  .st-flash-eyebrow { position: relative; font: 900 0.95rem var(--font-num); letter-spacing: 0.5em; color: #ffe1f1; text-shadow: 0 0 8px var(--neon), 0 0 20px var(--neon); }
   .st-flash-text {
-    font: clamp(4rem, 22vw, 8rem) var(--font-display); line-height: 1;
-    background: linear-gradient(180deg, #fffbe0 0%, #ffe066 35%, #f5a800 65%, #b86b00 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    -webkit-text-stroke: 3px #5a2d00; filter: drop-shadow(0 6px 0 #8a3a00) drop-shadow(0 0 30px rgba(255, 216, 74, 0.9));
-    animation: st-mega-text 1.4s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+    position: relative; font: 900 clamp(4rem, 24vw, 7rem) var(--font-logo); line-height: 1;
+    background: var(--chrome-gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 0 #5a0030) drop-shadow(0 0 30px rgba(255, 61, 166, 1));
+    animation: st-mega-text 1.6s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
   }
-  .st-particle {
-    position: absolute; left: 50%; top: 50%; font-size: 2.2rem; opacity: 0;
-    animation: st-burst 1.2s ease-out var(--delay) forwards;
-  }
+  .st-flash-sub { position: relative; font: 700 1.4rem var(--font-display); color: #fff; text-shadow: 0 3px 0 #5a0030, 0 0 16px var(--neon); padding: 0 1rem; text-align: center; }
+  .st-particle { position: absolute; left: 50%; top: 45%; opacity: 0; animation: st-burst 1.2s ease-out var(--delay) forwards; }
+  .st-particle.star { width: 18px; height: 18px; background: var(--accent-bright); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+  .st-particle.coin { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c8, #ffd54a 45%, #b07400); box-shadow: inset 0 0 0 2px #c98a0a; }
 
-  .st-sheet-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, 0.6); display: flex; align-items: flex-end; animation: fadeIn 0.15s ease-out; }
-  .st-sheet { width: 100%; padding: 1.2rem 1rem max(1.2rem, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0;
-    background: var(--bg-surface); border-top: 3px solid var(--outline); }
-  .st-sheet-title { font: 1.05rem var(--font-pop); text-align: center; margin-bottom: 0.9rem; }
+  .st-sheet-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(8, 0, 12, 0.72); display: flex; align-items: flex-end; animation: fadeIn 0.15s ease-out; }
+  .st-sheet { width: 100%; padding: 1.2rem 1rem max(1.4rem, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0;
+    background: linear-gradient(180deg, #5a0a48, #2a0530 60%, #12021a); box-shadow: inset 0 2px 0 var(--accent-color), 0 -10px 40px rgba(255, 61, 166, 0.45); }
+  .st-sheet-title { font: 700 1.35rem var(--font-display); text-align: center; }
+  .st-sheet-hint { font-size: 0.75rem; text-align: center; color: var(--text-secondary); margin: 0.2rem 0 0.9rem; }
   .st-sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
   .st-sheet-btn {
-    height: 5.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem;
-    border: 3px solid var(--border-color); border-radius: 16px; background: var(--bg-surface-2);
-    color: var(--text-primary); font: 700 1rem var(--font-family);
+    height: 5.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
+    border: none; border-radius: 16px; color: #fff; font: 700 1rem var(--font-display);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 0 -6px 10px rgba(0, 0, 0, 0.35);
     &:active { transform: scale(0.96); }
   }
-  .st-sheet-btn span { font-size: 2.2rem; line-height: 1; }
-  .st-sheet-btn.on { border-color: var(--accent-bright); box-shadow: 0 0 0 3px rgba(255, 180, 61, 0.25); }
+  .st-sheet-btn.gem-beer { color: var(--on-gold); }
+  .st-sheet-btn.on { box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px var(--accent-color), 0 0 22px rgba(255, 213, 74, 0.8); }
 }
 
-@keyframes st-shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
-@keyframes st-ring { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.08); } }
-@keyframes st-pop { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 25% { opacity: 1; transform: translateY(-6px) scale(1.15); } 100% { opacity: 0; transform: translateY(-40px) scale(1); } }
-@keyframes st-flash-bg { 0% { opacity: 0; } 10% { opacity: 1; } 70% { opacity: 0.8; } 100% { opacity: 0; } }
+@keyframes st-ring { from { opacity: 1; transform: scale(0.96); } to { opacity: 0; transform: scale(1.06); } }
+@keyframes st-pop { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 25% { opacity: 1; transform: translateY(-4px) scale(1.15); } 100% { opacity: 0; transform: translateY(-30px) scale(1); } }
+@keyframes st-flash-bg { 0% { opacity: 0; } 10% { opacity: 1; } 70% { opacity: 0.85; } 100% { opacity: 0; } }
 @keyframes st-mega-text { 0% { opacity: 0; transform: scale(0.2) rotate(-12deg); } 30% { opacity: 1; transform: scale(1.1) rotate(4deg); } 70% { opacity: 1; transform: scale(1) rotate(-2deg); } 100% { opacity: 0; transform: scale(1.3) rotate(0); } }
 @keyframes st-burst {
   0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(0.4); }
   100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1.2); }
 }
 
+/* 動きを減らす設定では、装飾アニメーションを止める（タップのフィードバックや状態表示は残す） */
 @media (prefers-reduced-motion: reduce) {
-  .st-mega::after, .st-particle { animation: none; }
+  body::before, .station::before, .rays, .ticker, .btn-3d::after, .st-mega::after, .crown-pulse, .mega-toggle.on, .st-particle { animation: none; }
+  .ticker { white-space: normal; }
 }

@@ -15,82 +15,75 @@ export function GroupSetupView() {
     if (!user) return;
     if (!user.email) return alert('メールアドレスが取得できませんでした。再ログインしてください。');
     const code = customCode.trim().toUpperCase();
-    if (code && code.length < 2) return alert('招待コードは2文字以上で入力してください。');
+    if (code && code.length < 2) return alert('合言葉は2文字以上で入力してください。');
     try {
       const group = await createGroup('いつメン', [], user.uid, user.email, code || undefined);
       dispatch({ type: 'SET_GROUP', group });
-      alert(`グループを作成しました！\n\n招待コード: ${group.inviteCode}\n\n続いてメンバーを追加してください。`);
+      alert(`クラブを作りました！\n\n合言葉: ${group.inviteCode}\n\n続いて仲間を名簿に追加しましょう。`);
       dispatch({ type: 'SET_VIEW', view: 'memberManage' });
     } catch {
-      alert('グループ作成に失敗しました。');
+      alert('クラブを作れませんでした。もう一度お試しください。');
     }
   }
 
   async function handleJoinGroup() {
     const user = auth.currentUser;
     const code = inviteCode.trim().toUpperCase();
-    if (!user || !code) return alert('招待コードを入力してください。');
+    if (!user || !code) return alert('合言葉を入力してください。');
     if (!user.email) return alert('メールアドレスが取得できませんでした。再ログインしてください。');
     try {
       const group = await joinGroupByCode(code, user.uid, user.email);
       dispatch({ type: 'SET_GROUP', group });
       dispatch({ type: 'SET_VIEW', view: 'home' });
     } catch (error: unknown) {
-      alert(error instanceof Error ? error.message : 'グループへの参加に失敗しました。');
+      alert(error instanceof Error ? error.message : 'クラブに参加できませんでした。');
     }
   }
 
   return (
-    <div className="view" style={{ justifyContent: 'center', alignItems: 'center' }}>
-      <div className="text-center mb-4">
+    <div className="view" style={{ justifyContent: 'center', alignItems: 'center', gap: '1rem' }}>
+      <div className="text-center" style={{ marginBottom: '0.5rem' }}>
         <BrandLogo size="md" />
-        <h1 style={{ fontSize: '1.4rem', marginTop: '0.8rem' }}>グループ設定</h1>
-        <p className="text-muted">グループを作成するか、招待コードで参加してください</p>
+        <h1 className="disp" style={{ fontSize: '1.5rem', marginTop: '0.8rem', color: 'var(--accent-bright)' }}>クラブに入ろう</h1>
+        <p className="text-muted" style={{ fontSize: '0.82rem' }}>自分たちのクラブを作るか、もらった招待状で参加</p>
       </div>
 
-      <div className="glass p-4 mb-4" style={{ width: '100%', maxWidth: 320 }}>
-        <h3 className="text-center mb-3" style={{ fontSize: '1rem' }}>🍺 新しく作る</h3>
+      <section className="panel-gold" style={{ width: '100%', maxWidth: 360, padding: '1.1rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        <h2 className="disp text-center" style={{ fontSize: '1.1rem' }}>新しいクラブを作る</h2>
         <input
           type="text"
           value={customCode}
           onChange={(e) => setCustomCode(e.target.value.toUpperCase())}
-          className="input-field w-full mb-3 text-center"
-          style={{ textTransform: 'uppercase', letterSpacing: '0.2rem', fontSize: '1.1rem' }}
-          placeholder="招待コード（省略可）"
+          className="input-field w-full text-center num"
+          style={{ textTransform: 'uppercase', letterSpacing: '0.25rem', fontSize: '1.1rem', color: 'var(--accent-bright)' }}
+          placeholder="合言葉を決める（なくてもOK）"
+          aria-label="招待コード（省略可）"
           maxLength={16}
         />
-        <p className="text-muted" style={{ fontSize: '0.75rem', textAlign: 'center', marginBottom: '0.75rem' }}>
-          空欄の場合は自動生成されます
-        </p>
-        <button onClick={handleCreateGroup} className="btn btn-primary w-full p-3">
-          グループを作成
+        <p className="text-muted text-center" style={{ fontSize: '0.75rem' }}>空欄ならランダムな合言葉を発行します</p>
+        <button onClick={handleCreateGroup} className="btn btn-primary w-full" style={{ minHeight: 54, fontSize: '1.1rem' }}>
+          クラブを作る
         </button>
-      </div>
+      </section>
 
-      <div className="glass p-4" style={{ width: '100%', maxWidth: 320 }}>
-        <h3 className="text-center mb-3" style={{ fontSize: '1rem' }}>🤝 参加する</h3>
+      <section className="glass" style={{ width: '100%', maxWidth: 360, padding: '1.1rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        <h2 className="disp text-center" style={{ fontSize: '1.1rem' }}>招待状で参加する</h2>
         <input
           type="text"
           value={inviteCode}
           onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-          className="input-field w-full mb-3 text-center"
-          style={{ textTransform: 'uppercase', letterSpacing: '0.3rem', fontSize: '1.2rem' }}
-          placeholder="招待コード"
+          className="input-field w-full text-center num"
+          style={{ textTransform: 'uppercase', letterSpacing: '0.35rem', fontSize: '1.3rem', color: 'var(--accent-bright)' }}
+          placeholder="合言葉を入力"
+          aria-label="招待コード"
           maxLength={16}
         />
-        <button
-          onClick={handleJoinGroup}
-          className="btn w-full p-3"
-          style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)' }}
-        >
-          参加する
+        <button onClick={handleJoinGroup} className="btn w-full" style={{ minHeight: 52, fontSize: '1.05rem' }}>
+          入場する
         </button>
-      </div>
+      </section>
 
-      <button
-        onClick={logout}
-        className="btn btn-sm mt-4 btn-ghost text-muted"
-      >
+      <button onClick={logout} className="btn btn-sm btn-ghost" style={{ fontFamily: 'var(--font-family)' }}>
         ログアウト
       </button>
     </div>

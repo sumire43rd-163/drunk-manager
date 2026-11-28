@@ -7,6 +7,9 @@ import { SearchStats } from './SearchStats';
 import { buildEditPartyState } from '../../lib/party';
 import { deleteParty } from '../../lib/db';
 import type { Party } from '../../types';
+import { useState } from 'react';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { formatYen, partyName } from '../../lib/format';
 
 const STAT_TABS = [
   { id: 'day' as const, label: '日別' },
@@ -28,33 +31,45 @@ export function StatsView() {
     dispatch({ type: 'SET_VIEW', view: 'party' });
   }
 
-  async function handleDeleteParty(party: Party) {
-    const groupId = state.groupInfo?.id;
-    if (!groupId) return;
-    if (!confirm('この飲み会の記録を削除しますか？')) return;
-    await deleteParty(groupId, party._docId);
+  const [deleting, setDeleting] = useState<Party | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  function handleDeleteParty(party: Party) {
+    setDeleting(party);
   }
+
+  async function confirmDelete() {
+    const groupId = state.groupInfo?.id;
+    if (!groupId || !deleting) return;
+    setBusy(true);
+    try {
+      await deleteParty(groupId, deleting._docId);
+    } catch {
+      alert('記録を消せませんでした。ネットワーク接続を確認してください。');
+    } finally {
+      setBusy(false);
+      setDeleting(null);
+    }
+  }
+
+  const deletingDate = deleting ? new Date(deleting.startTime) : null;
 
   return (
     <div className="view">
-      <div className="flex justify-between items-center mb-4">
+      <div className="page-head" style={{ gridTemplateColumns: '80px 1fr 80px' }}>
         <button onClick={() => dispatch({ type: 'SET_VIEW', view: 'home' })} className="btn btn-sm">＜ 戻る</button>
-        <h2 style={{ margin: 0, fontSize: '1.2rem' }}>ダッシュボード</h2>
-        <div style={{ width: 50 }} />
+        <h2 className="page-title chrome chrome-shadow">栄光の記録</h2>
+        <span />
       </div>
 
-      <div style={{ display: 'flex', background: 'rgba(0,0,0,0.3)', borderRadius: 13, padding: '0.2rem', marginBottom: '1rem', border: '2px solid var(--border-color)' }}>
+      <div className="party-tabs" role="tablist" aria-label="集計の切り替え">
         {STAT_TABS.map((tab) => (
           <button
             key={tab.id}
+            role="tab"
+            aria-selected={activeStatsTab === tab.id}
             onClick={() => dispatch({ type: 'SET_STATS_TAB', tab: tab.id })}
-            style={{
-              flex: 1, border: 'none', borderRadius: 9, padding: '0.4rem 0.2rem',
-              fontFamily: 'var(--font-pop)', fontSize: '0.8rem', whiteSpace: 'nowrap',
-              background: activeStatsTab === tab.id ? 'var(--accent-gradient)' : 'transparent',
-              color: activeStatsTab === tab.id ? '#3a1402' : 'var(--text-secondary)',
-              cursor: 'pointer',
-            }}
+            className={activeStatsTab === tab.id ? 'on' : undefined}
           >
             {tab.label}
           </button>
@@ -66,6 +81,26 @@ export function StatsView() {
       {activeStatsTab === 'year' && <YearStats historyData={historyData} statsDate={statsDate} />}
       {activeStatsTab === 'all' && <AllStats historyData={historyData} />}
       {activeStatsTab === 'search' && <SearchStats historyData={historyData} />}
+
+      {deleting && deletingDate && (
+        <ConfirmDialog
+          danger
+          title="この宴の記録を消しますか？"
+          body={
+            <>
+              <div className="glass flex justify-between items-center" style={{ width: '100%', padding: '10px 14px' }}>
+                <span className="disp" style={{ fontSize: '0.95rem' }}>{deletingDate.getMonth() + 1}月{deletingDate.getDate()}日 {partyName(deleting)}</span>
+                <span className="num" style={{ color: 'var(--accent-bright)' }}>{formatYen(deleting.totalAmount || 0)}</span>
+              </div>
+              <p className="text-muted" style={{ fontSize: '0.82rem', lineHeight: 1.7 }}>杯数・お会計・名場面がまとめて消え、元に戻せません。</p>
+            </>
+          }
+          confirmLabel="記録を消す"
+          busy={busy}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
     </div>
   );
 }

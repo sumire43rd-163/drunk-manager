@@ -43,39 +43,60 @@ export function getMemberStats(historyArray: Party[], roster: { id: string; name
   return Object.values(stats).sort((a, b) => b.totalDrinks - a.totalDrinks || b.amount - a.amount);
 }
 
-export function MemberStatsList({ historyArray }: { historyArray: Party[] }) {
+const LEGEND = [
+  { key: 'beer', label: 'ビール' },
+  { key: 'highball', label: 'ハイボール' },
+  { key: 'sour', label: 'サワー' },
+  { key: 'other', label: 'その他' },
+] as const;
+
+// 色だけでは種類が一瞬で分からないので、凡例を見出しの下に常に出す
+export function DrinkLegend() {
+  return (
+    <div className="legend" aria-label="色と種類の対応">
+      {LEGEND.map((l) => (
+        <span key={l.key}><i style={{ background: `var(--gem-${l.key})` }} />{l.label}</span>
+      ))}
+    </div>
+  );
+}
+
+export function MemberStatsList({ historyArray, title = '番付' }: { historyArray: Party[]; title?: string }) {
   const { state } = useApp();
   const statsArray = getMemberStats(historyArray, rosterOf(state.groupInfo));
   if (statsArray.every((m) => m.amount === 0 && m.totalDrinks === 0 && m.pureAlcohol === 0)) return null;
 
-  const medals = ['🥇', '🥈', '🥉'];
-
   return (
-    <div className="glass p-4 mb-4">
-      <h3 className="mb-4 text-center text-sm text-muted">メンバー別 集計（杯数の多い順）</h3>
-      <div className="flex flex-col" style={{ gap: '1.1rem' }}>
+    <section className="panel-gold mb-4" style={{ padding: '14px 16px 4px' }}>
+      <h3 className="text-center" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>{title}（杯数の多い順）</h3>
+      <div style={{ marginTop: 6 }}><DrinkLegend /></div>
+      <div className="flex flex-col">
         {statsArray.map((m, i) => (
-          <div key={m.name} style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem' }}>
-            <div className="flex justify-between items-center" style={{ marginBottom: '0.55rem' }}>
-              <span className="font-bold">{medals[i] ?? ' '} {m.name}</span>
-              <span className="font-bold text-accent" style={{ fontFamily: 'var(--font-pop)' }}>{formatYen(m.amount)}</span>
+          <div key={m.name} style={{ display: 'flex', flexDirection: 'column', gap: 7, padding: '12px 0', borderBottom: '1px solid rgba(255,213,74,0.25)' }}>
+            <div className="flex justify-between items-center">
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span className={`medal medal-${i < 3 && m.totalDrinks > 0 ? i + 1 : 0}`} aria-label={`${i + 1}位`}>{i < 3 && m.totalDrinks > 0 ? i + 1 : ''}</span>
+                <span className="disp" style={{ fontSize: '1rem' }}>{m.name}</span>
+              </span>
+              <span className="chrome num" style={{ fontSize: '1.1rem' }}>{formatYen(m.amount)}</span>
             </div>
-            <div className="flex justify-between text-sm text-muted" style={{ background: 'rgba(0,0,0,0.2)', padding: '0.45rem 0.6rem', borderRadius: 8 }}>
-              <div className="flex gap-2">
-                <span>🍺{m.drinks.beer}</span>
-                <span>🥃{m.drinks.highball}</span>
-                <span>🍋{m.drinks.sour}</span>
-                <span>🍷{m.drinks.other}</span>
-              </div>
-              <span className="font-bold">計 {m.totalDrinks} 杯</span>
+            <div className="flex justify-between items-center" style={{ fontSize: '0.82rem', background: 'rgba(0,0,0,0.3)', padding: '7px 10px', borderRadius: 9 }}>
+              <span>
+                {LEGEND.map((l) => (
+                  <span key={l.key} className="drink-chip" aria-label={`${l.label} ${m.drinks[l.key]}杯`}>
+                    <i style={{ background: `var(--gem-${l.key})` }} />{m.drinks[l.key]}
+                  </span>
+                ))}
+              </span>
+              <b>計 {m.totalDrinks} 杯</b>
             </div>
-            <div className="text-sm text-muted" style={{ marginTop: '0.5rem', textAlign: 'right' }}>
+            <div className="text-muted" style={{ fontSize: '0.75rem', textAlign: 'right' }}>
               {m.megaCups > 0 && <span>メガ {m.megaCups}杯 ・ </span>}
-              🍺換算 約{beerCans(m.pureAlcohol).toFixed(1)}本
+              ビール換算 約{beerCans(m.pureAlcohol).toFixed(1)}本
             </div>
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
