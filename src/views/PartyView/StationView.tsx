@@ -136,31 +136,44 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
         </button>
       </header>
       <Ticker items={tickerItems} />
+      <p className="st-hint">
+        <span><b className="st-hint-reg">レギュラー</b>ふつうの1杯</span>
+        <span><b className="st-hint-mega">MEGA</b>メガジョッキ</span>
+      </p>
 
       <div className="st-grid" ref={gridRef}>
         {partyState.members.map((m) => {
           const drink = drinkOf(typeFor(m));
           const mega = megaTotal(m);
           const isBurst = burst?.memberId === m.id;
+          const isKing = king?.id === m.id;
           return (
-            <div key={m.id} className="st-tile">
-              <button className={`st-plus${king?.id === m.id ? ' king' : ''}`} onClick={() => handleAdd(m, false)} aria-label={`${m.name} に1杯追加`}>
-                <span className="st-name">{m.name}{king?.id === m.id && <Crown size={22} label="今夜の王" className="crown-mark" />}</span>
+            <section key={m.id} className={`st-tile${isKing ? ' king' : ''}`} aria-label={m.name}>
+              <div className="st-top">
+                <span className="st-who">
+                  <span className="st-name">{m.name}{isKing && <Crown size={20} label="今夜の王" className="crown-mark" />}</span>
+                  <span className="st-mega-count">{mega > 0 ? `うちメガ ${mega}` : ''}</span>
+                </span>
                 <span className="st-count">{cupsShown(m)}<small>杯</small></span>
-                <span className="st-mega-count">{mega > 0 ? `うちメガ ${mega}` : ' '}</span>
-                {isBurst && <span key={`r${burst.key}`} className={`st-ring${burst.mega ? ' mega' : ''}`} aria-hidden />}
-                {isBurst && <span key={`p${burst.key}`} className={`st-pop${burst.mega ? ' mega' : ''}`} aria-hidden>{burst.mega ? 'MEGA!' : '+1'}</span>}
+              </div>
+              <button className="st-kind" onClick={() => setPickerFor(m.id)} aria-label={`${m.name}の次の一杯：${drink.name}（タップで変更）`}>
+                <span className={`st-kind-gem gem-${drink.id}`}><DrinkIcon type={drink.id} size={15} color={drink.id === 'beer' ? '#3A0020' : '#FFFFFF'} strokeWidth={2.4} /></span>
+                <span className="st-kind-name">{drink.name}</span>
+                <span className="st-kind-chg">変更 ▾</span>
               </button>
-              <div className="st-row">
-                <button className="st-chip" onClick={() => setPickerFor(m.id)} aria-label={`${m.name}の種類を変える`}>
-                  <i style={{ background: GEM_COLOR[drink.id] }} aria-hidden />
-                  <span className="st-chip-name">{drink.name}</span>▾
+              <div className="st-btns">
+                <button className="st-plus" onClick={() => handleAdd(m, false)} aria-label={`${m.name} に${drink.name}をレギュラーで1杯`}>
+                  <span className="st-plus-label">レギュラー</span>
+                  <span className="st-sub">ふつうサイズ</span>
                 </button>
-                <button className="st-mega" onClick={() => handleAdd(m, true)}>
-                  MEGA<b>+1</b>
+                <button className="st-mega" onClick={() => handleAdd(m, true)} aria-label={`${m.name} に${drink.name}をメガで1杯`}>
+                  <span className="st-mega-label">MEGA</span>
+                  <span className="st-sub">メガジョッキ</span>
                 </button>
               </div>
-            </div>
+              {isBurst && <span key={`r${burst.key}`} className={`st-ring${burst.mega ? ' mega' : ''}`} aria-hidden />}
+              {isBurst && <span key={`p${burst.key}`} className={`st-pop${burst.mega ? ' mega' : ''}`} aria-hidden>{burst.mega ? 'MEGA!' : '+1'}</span>}
+            </section>
           );
         })}
       </div>
