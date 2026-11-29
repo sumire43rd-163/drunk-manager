@@ -47,6 +47,7 @@ src/
 ### 編集モードの判定
 - `isEditing` は `historyData.some(...)` ではなく `editingExistingParty` フラグで判定
 - 新規パーティ作成直後にFirestoreリスナーがhistoryDataを更新するため、historyData方式は誤動作する
+- 編集中は杯数タップを即時書き込みせず（`updateMemberDrinks` を呼ばない）、`listenToParty` も購読しない。書くのは「変更を保存」の `saveParty` だけ（「やめておく」で元に戻すため）
 
 ### stale closure（PartyView）
 - `listenToParty` のコールバック内では `partyStateRef.current` を使う

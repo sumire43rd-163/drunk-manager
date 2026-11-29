@@ -37,8 +37,10 @@ export function PartyView() {
     setTimeDirty(true);
   }
 
+  // 編集中は購読しない。mergeMembers はサーバーと違うメンバーをサーバー値で差し替えるため、
+  // 保存前の手元の修正が他端末の更新で巻き戻ってしまう
   useEffect(() => {
-    if (!partyState.id || !groupId) return;
+    if (!partyState.id || !groupId || isEditing) return;
     listenerRef.current = listenToParty(groupId, partyState.id, (updated) => {
       const current = partyStateRef.current;
       const { merged, changed } = mergeMembers(current.members, updated.members ?? []);
@@ -47,7 +49,7 @@ export function PartyView() {
       }
     });
     return () => { listenerRef.current?.(); };
-  }, [partyState.id, groupId]);
+  }, [partyState.id, groupId, isEditing]);
 
   function updatePartyState(updated: PartyState) {
     dispatch({ type: 'SET_PARTY_STATE', party: updated });

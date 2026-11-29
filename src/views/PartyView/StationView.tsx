@@ -63,7 +63,8 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
       return changed;
     });
     onUpdate({ ...partyState, members });
-    if (groupId && partyState.id && changed) updateMemberDrinks(groupId, partyState.id, changed).catch(console.error);
+    // 編集中は「変更を保存」でまとめて書く。ここで書くと「やめておく」でも杯数が戻らない
+    if (groupId && partyState.id && changed && !state.editingExistingParty) updateMemberDrinks(groupId, partyState.id, changed).catch(console.error);
   }
 
   function handleAdd(m: Member, mega: boolean) {
