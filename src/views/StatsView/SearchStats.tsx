@@ -2,14 +2,19 @@ import { useState } from 'react';
 import type { Party } from '../../types';
 import { searchParties } from '../../lib/search';
 import { partyName } from '../../lib/format';
-import { TranscriptModal } from '../../components/TranscriptModal';
+import { useApp } from '../../context/AppContext';
 
 export function SearchStats({ historyData }: { historyData: Party[] }) {
   const [query, setQuery] = useState('');
-  const [openParty, setOpenParty] = useState<Party | null>(null);
+  const { dispatch } = useApp();
   const hits = searchParties(historyData, query);
 
   const q = query.trim();
+
+  function openDay(party: Party) {
+    dispatch({ type: 'SET_STATS_DATE', date: new Date(party.startTime) });
+    dispatch({ type: 'SET_STATS_TAB', tab: 'day' });
+  }
 
   return (
     <div>
@@ -29,7 +34,7 @@ export function SearchStats({ historyData }: { historyData: Party[] }) {
       {q !== '' && hits.length === 0 && (
         <div className="text-center" style={{ padding: '2rem 0' }}>
           <p className="disp" style={{ fontSize: '1.05rem', color: 'var(--accent-bright)', lineHeight: 1.6 }}>「{q}」が出てきた夜は<br />まだありません</p>
-          <p className="text-muted" style={{ fontSize: '0.75rem', marginTop: 4 }}>店名・エリア・会話ログ・ハイライトから探しています</p>
+          <p className="text-muted" style={{ fontSize: '0.75rem', marginTop: 4 }}>店名・エリア・ハイライトから探しています</p>
         </div>
       )}
       <div className="flex flex-col gap-2">
@@ -40,7 +45,7 @@ export function SearchStats({ historyData }: { historyData: Party[] }) {
           return (
             <button
               key={party._docId}
-              onClick={() => setOpenParty(party)}
+              onClick={() => openDay(party)}
               className="glass"
               style={{ textAlign: 'left', padding: '12px 14px', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 6 }}
             >
@@ -50,7 +55,6 @@ export function SearchStats({ historyData }: { historyData: Party[] }) {
           );
         })}
       </div>
-      {openParty && <TranscriptModal party={openParty} onClose={() => setOpenParty(null)} />}
     </div>
   );
 }

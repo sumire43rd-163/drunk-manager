@@ -70,7 +70,6 @@ export function PartyView() {
         totalAmount: partyState.split.totalAmount,
         splitRoles: partyState.split.roles,
         memberAmounts: result.memberAmounts,
-        summaryRaw: partyState.summary.rawText,
         summaryText: partyState.summary.result,
       };
       if (partyState.id) {

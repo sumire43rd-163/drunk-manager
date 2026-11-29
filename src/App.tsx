@@ -10,7 +10,6 @@ import { GroupSetupView } from './views/GroupSetupView';
 import { HomeView } from './views/HomeView';
 import { PartyView } from './views/PartyView';
 import { StatsView } from './views/StatsView';
-import { ShareChoiceView } from './views/ShareChoiceView';
 import { MemberManageView } from './views/MemberManageView';
 
 export function App() {
@@ -46,7 +45,7 @@ export function App() {
               .catch(console.error);
           }
 
-          dispatch({ type: 'SET_VIEW', view: state.sharedText ? 'shareChoice' : 'home' });
+          dispatch({ type: 'SET_VIEW', view: 'home' });
         } else {
           dispatch({ type: 'SET_VIEW', view: 'groupSetup' });
         }
@@ -83,7 +82,6 @@ export function App() {
     case 'home':        return <HomeView />;
     case 'party':       return <PartyView />;
     case 'stats':       return <StatsView />;
-    case 'shareChoice': return <ShareChoiceView />;
     case 'memberManage': return <MemberManageView />;
   }
 }

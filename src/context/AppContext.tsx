@@ -10,7 +10,6 @@ interface AppState {
   activePartyTab: PartyTab;
   activeStatsTab: StatsTab;
   statsDate: Date;
-  sharedText: string;
   editingExistingParty: boolean;
 }
 
@@ -22,7 +21,6 @@ type AppAction =
   | { type: 'SET_PARTY_TAB'; tab: PartyTab }
   | { type: 'SET_STATS_TAB'; tab: StatsTab }
   | { type: 'SET_STATS_DATE'; date: Date }
-  | { type: 'SET_SHARED_TEXT'; text: string }
   | { type: 'SET_EDITING_EXISTING'; value: boolean }
   | { type: 'LOGOUT' };
 
@@ -34,7 +32,6 @@ const initialState: AppState = {
   activePartyTab: 'members',
   activeStatsTab: 'month',
   statsDate: new Date(),
-  sharedText: '',
   editingExistingParty: false,
 };
 
@@ -47,7 +44,6 @@ function reducer(state: AppState, action: AppAction): AppState {
     case 'SET_PARTY_TAB': return { ...state, activePartyTab: action.tab };
     case 'SET_STATS_TAB': return { ...state, activeStatsTab: action.tab };
     case 'SET_STATS_DATE': return { ...state, statsDate: action.date };
-    case 'SET_SHARED_TEXT': return { ...state, sharedText: action.text };
     case 'SET_EDITING_EXISTING': return { ...state, editingExistingParty: action.value };
     case 'LOGOUT':
       return { ...initialState, view: 'login', partyState: emptyPartyState() };
@@ -61,15 +57,7 @@ const AppContext = createContext<{
 } | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, {
-    ...initialState,
-    sharedText: (() => {
-      const p = new URLSearchParams(window.location.search);
-      const t = p.get('text') || p.get('title') || p.get('url') || '';
-      if (t) window.history.replaceState({}, document.title, window.location.pathname);
-      return t;
-    })(),
-  });
+  const [state, dispatch] = useReducer(reducer, initialState);
   return <AppContext.Provider value={{ state, dispatch }}>{children}</AppContext.Provider>;
 }
 

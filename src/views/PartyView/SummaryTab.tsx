@@ -11,17 +11,6 @@ export function SummaryTab({ partyState, onUpdate }: Props) {
       <h2 className="disp text-center" style={{ fontSize: '1.1rem', color: 'var(--accent-bright)' }}>今夜の名場面</h2>
 
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span className="text-muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>会話ログ（全文）</span>
-        <textarea
-          className="input-field w-full"
-          style={{ height: 130, resize: 'vertical', fontSize: '0.82rem', lineHeight: 1.7 }}
-          placeholder="レコーダーアプリから共有すると、ここに会話が入ります"
-          value={partyState.summary.rawText}
-          onChange={(e) => onUpdate({ ...partyState, summary: { ...partyState.summary, rawText: e.target.value } })}
-        />
-      </label>
-
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span className="text-muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>ハイライト</span>
         <textarea
           className="input-field w-full"

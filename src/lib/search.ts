@@ -7,9 +7,9 @@ export interface SearchHit {
 
 const SNIPPET_RADIUS = 40;
 
-// 検索対象フィールド（summaryRaw 優先の順）
+// 検索対象フィールド（ハイライト優先の順）
 function fieldsOf(party: Party): string[] {
-  return [party.summaryRaw, party.summaryText, party.storeName, party.areaName]
+  return [party.summaryText, party.storeName, party.areaName]
     .filter((s): s is string => !!s);
 }
 

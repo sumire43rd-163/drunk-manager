@@ -1,7 +1,5 @@
-import { useState } from 'react';
 import type { Party } from '../types';
 import { formatYen } from '../lib/format';
-import { TranscriptModal } from './TranscriptModal';
 
 interface Props {
   party: Party;
@@ -11,8 +9,6 @@ interface Props {
 }
 
 export function PartyHistoryCard({ party, title, onEdit, onDelete }: Props) {
-  const [showTranscript, setShowTranscript] = useState(false);
-
   return (
     <article className="glass" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div className="flex justify-between items-center" style={{ gap: 8 }}>
@@ -26,12 +22,8 @@ export function PartyHistoryCard({ party, title, onEdit, onDelete }: Props) {
       )}
       <div style={{ display: 'flex', gap: 8 }}>
         <button onClick={() => onEdit(party)} className="btn btn-sm btn-dashed" style={{ flex: 1 }}>編集</button>
-        {party.summaryRaw && (
-          <button onClick={() => setShowTranscript(true)} className="btn btn-sm btn-dashed">全文</button>
-        )}
         <button onClick={() => onDelete(party)} className="btn btn-sm btn-dashed-danger">削除</button>
       </div>
-      {showTranscript && <TranscriptModal party={party} onClose={() => setShowTranscript(false)} />}
     </article>
   );
 }

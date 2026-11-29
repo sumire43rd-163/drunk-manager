@@ -40,7 +40,7 @@ export function emptyPartyState(): PartyState {
     id: null, areaName: '', storeName: '', startTime: null,
     members: [],
     split: { totalAmount: 0, roles: defaultSplitRoles(rosterOf(null)) },
-    summary: { rawText: '', result: '' },
+    summary: { result: '' },
   };
 }
 
@@ -53,12 +53,12 @@ export function buildEditPartyState(party: Party): PartyState {
     startTime: party.startTime, endTime: party.endTime,
     members: party.members.map((m) => ({ ...m, megaDrinks: m.megaDrinks ?? emptyDrinks() })),
     split: { totalAmount: party.totalAmount || 0, roles },
-    summary: { rawText: party.summaryRaw || '', result: party.summaryText || '' },
+    summary: { result: party.summaryText || '' },
   };
 }
 
 // 新規パーティを Firestore に作成し、対応する PartyState を返す
-export async function createNewParty(groupId: string, roster: Roster, rawText = ''): Promise<PartyState> {
+export async function createNewParty(groupId: string, roster: Roster): Promise<PartyState> {
   const roles = defaultSplitRoles(roster);
   const members = createInitialMembers(roster);
   const startTime = new Date().toISOString();
@@ -67,7 +67,7 @@ export async function createNewParty(groupId: string, roster: Roster, rawText = 
     id, areaName: '', storeName: '', startTime,
     members,
     split: { totalAmount: 0, roles },
-    summary: { rawText, result: '' },
+    summary: { result: '' },
   };
 }
 
@@ -78,7 +78,7 @@ export function createBackfillPartyState(roster: Roster): PartyState {
     id: null, areaName: '', storeName: '', startTime: null,
     members: createInitialMembers(roster),
     split: { totalAmount: 0, roles: defaultSplitRoles(roster) },
-    summary: { rawText: '', result: '' },
+    summary: { result: '' },
   };
 }
 

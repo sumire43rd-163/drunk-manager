@@ -1,7 +1,7 @@
 export type DrinkType = 'beer' | 'highball' | 'sour' | 'other';
 export type PartyTab = 'members' | 'split' | 'summary';
 export type StatsTab = 'day' | 'month' | 'year' | 'all' | 'search';
-export type AppView = 'loading' | 'login' | 'groupSetup' | 'home' | 'party' | 'stats' | 'shareChoice' | 'memberManage';
+export type AppView = 'loading' | 'login' | 'groupSetup' | 'home' | 'party' | 'stats' | 'memberManage';
 
 // 1杯ごとの記録。杯数の正は drinks/megaDrinks で、こちらはペース系の集計にだけ使う補助データ。
 // at は「注文した時刻」ではなく「+1 を押した時刻」。
@@ -31,7 +31,6 @@ export interface Party {
   totalAmount: number;
   splitRoles: Record<string, number>;
   memberAmounts?: Record<string, number>;
-  summaryRaw?: string;
   summaryText?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -66,7 +65,6 @@ export interface PartyState {
     roles: Record<string, number>;
   };
   summary: {
-    rawText: string;
     result: string;
   };
 }
