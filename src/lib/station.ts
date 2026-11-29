@@ -40,13 +40,8 @@ export function defaultDrinkType(member: Member): DrinkType {
   return best;
 }
 
-// 据え置き画面で大きく出す杯数。メガを頼んでも数字が増えないと酔った目には押し損ねに見えるため、メガも1杯として足す。
+// アプリ全体で使う杯数。メガは通常サイズ2杯分として数える（宴の最中の表示・今夜の王・番付・カルテで共通）。
+// totalDrinks は通常杯だけなので、杯数が要る所では必ずこれを使う。
 export function cupsShown(member: Member): number {
-  return member.totalDrinks + megaTotal(member);
-}
-
-// 集計（番付・カルテ）用の杯数。メガは通常サイズ2杯分として数える。
-// 宴の最中の表示（cupsShown）は「押したら1増える」ことを優先して1杯のまま。
-export function weightedCups(member: Member): number {
   return member.totalDrinks + megaTotal(member) * MEGA_VOLUME_FACTOR;
 }

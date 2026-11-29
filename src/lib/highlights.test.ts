@@ -43,7 +43,7 @@ describe('partyHighlight', () => {
       members: [member('a', 4), member('b', 6, 2)],
       memberAmounts: { a: 4200, b: 6300, c: 4200 },
     }));
-    expect(h.totalCups).toBe(12);
+    expect(h.totalCups).toBe(14); // 4 + 6 + メガ2杯×2
     expect(h.king?.id).toBe('b');
     expect(h.perPerson).toBe(4200);
   });

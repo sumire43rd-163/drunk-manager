@@ -83,10 +83,10 @@ describe('defaultDrinkType', () => {
 });
 
 describe('cupsShown', () => {
-  it('通常とメガを合わせた杯数', () => {
+  it('メガは2杯として数える', () => {
     let m = applyDrink(base(), 'beer', false, 1);
     m = applyDrink(m, 'beer', true, 1);
     m = applyDrink(m, 'sour', true, 1);
-    expect(cupsShown(m)).toBe(3);
+    expect(cupsShown(m)).toBe(5);
   });
 });

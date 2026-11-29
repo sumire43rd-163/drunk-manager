@@ -1,6 +1,6 @@
 import { DRINK_TYPES, MEGA_VOLUME_FACTOR, BEER_CAN_GRAMS } from '../constants';
 import type { DrinkLogEntry, DrinkType, Member, Party } from '../types';
-import { cupsShown, weightedCups } from './station';
+import { cupsShown } from './station';
 import { megaTotal, pureAlcoholGrams } from './alcohol';
 
 // 設計: docs/superpowers/specs/2026-11-29-titles-karte-design.md
@@ -25,7 +25,7 @@ function memberIn(p: Party, id: string): Member | undefined {
 // 杯数はメガ＝2杯で数える
 function cupsIn(p: Party, id: string): number {
   const m = memberIn(p, id);
-  return m ? weightedCups(m) : 0;
+  return m ? cupsShown(m) : 0;
 }
 
 const weightOf = (e: DrinkLogEntry) => (e.mega ? MEGA_VOLUME_FACTOR : 1);
@@ -113,8 +113,8 @@ export function computeMetrics(parties: Party[], people: Person[]): MemberMetric
   const base = present.map((person): MemberMetrics => {
     const mine = ps.filter((p) => cupsIn(p, person.id) > 0);
     const ms = mine.map((p) => memberIn(p, person.id)!);
-    const cups = ms.reduce((s, m) => s + weightedCups(m), 0);
-    const orders = ms.reduce((s, m) => s + cupsShown(m), 0);
+    const cups = ms.reduce((s, m) => s + cupsShown(m), 0);
+    const orders = ms.reduce((s, m) => s + m.totalDrinks + megaTotal(m), 0);
     const megaCups = ms.reduce((s, m) => s + megaTotal(m), 0);
 
     const nights = new Map<string, number>();

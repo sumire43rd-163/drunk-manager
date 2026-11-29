@@ -1,6 +1,7 @@
 import type { PartyState, SplitResult } from '../../types';
 import { SPLIT_ROLES } from '../../constants';
 import { formatYen } from '../../lib/format';
+import { cupsShown } from '../../lib/station';
 
 interface Props {
   partyState: PartyState;
@@ -76,7 +77,7 @@ export function SplitTab({ partyState, onUpdate }: Props) {
                 <div key={m.id} className="flex justify-between items-center" style={{ padding: '8px 2px', borderBottom: '1px solid rgba(255,213,74,0.25)' }}>
                   <div className="flex flex-col">
                     <span className="disp" style={{ fontSize: '1rem' }}>{m.name}</span>
-                    <span style={{ fontSize: '0.7rem', fontWeight: 900, color: roleColor[roleDef.id] }}>{roleDef.label}（計{m.totalDrinks}杯）</span>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 900, color: roleColor[roleDef.id] }}>{roleDef.label}（計{cupsShown(m)}杯）</span>
                   </div>
                   <span className={amount > 0 ? 'chrome num' : 'num text-muted'} style={{ fontSize: '1.5rem' }}>
                     {formatYen(amount)}

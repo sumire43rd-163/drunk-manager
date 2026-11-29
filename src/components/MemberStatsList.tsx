@@ -3,7 +3,7 @@ import { formatYen } from '../lib/format';
 import { emptyDrinks, rosterOf } from '../lib/party';
 import { megaTotal, pureAlcoholGrams, beerCans } from '../lib/alcohol';
 import { useApp } from '../context/AppContext';
-import { weightedCups } from '../lib/station';
+import { cupsShown } from '../lib/station';
 import { MEGA_VOLUME_FACTOR } from '../constants';
 
 interface MemberStat {
@@ -25,7 +25,7 @@ export function getMemberStats(historyArray: Party[], roster: { id: string; name
     p.members?.forEach((m) => {
       if (!stats[m.id]) return;
       // メガは2杯として数える（totalDrinks は通常杯だけでメガを含まない）
-      stats[m.id].totalDrinks += weightedCups(m);
+      stats[m.id].totalDrinks += cupsShown(m);
       for (const key of ['beer', 'highball', 'sour', 'other'] as const) {
         stats[m.id].drinks[key] += (m.drinks?.[key] || 0) + (m.megaDrinks?.[key] || 0) * MEGA_VOLUME_FACTOR;
       }

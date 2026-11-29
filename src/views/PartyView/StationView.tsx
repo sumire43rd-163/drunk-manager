@@ -152,7 +152,7 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
               <div className="st-top">
                 <span className="st-who">
                   <span className="st-name">{m.name}{isKing && <Crown size={20} label="今夜の王" className="crown-mark" />}</span>
-                  <span className="st-mega-count">{mega > 0 ? `うちメガ ${mega}` : ''}</span>
+                  <span className="st-mega-count">{mega > 0 ? `メガ×${mega}` : ''}</span>
                 </span>
                 <span className="st-count">{cupsShown(m)}<small>杯</small></span>
               </div>

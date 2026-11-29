@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { DrinkType, Member, PartyState } from '../../types';
 import { DRINK_TYPES } from '../../constants';
 import { zeroMember } from '../../lib/party';
-import { applyDrink } from '../../lib/station';
+import { applyDrink, cupsShown } from '../../lib/station';
 import { megaTotal } from '../../lib/alcohol';
 import { updateMemberDrinks } from '../../lib/db';
 import { useRoster } from '../../hooks/useRoster';
@@ -98,7 +98,7 @@ export function MembersTab({ partyState, onUpdate }: Props) {
                   {king?.id === member.id && <Crown size={22} label="今夜の王" className="crown-mark" />}
                 </span>
                 <span className="num" style={{ fontSize: '0.95rem', color: 'var(--accent-bright)' }}>
-                  計 {member.totalDrinks} 杯{megaTotal(member) > 0 ? ` / メガ ${megaTotal(member)}` : ''}
+                  計 {cupsShown(member)} 杯{megaTotal(member) > 0 ? `（メガ×${megaTotal(member)}）` : ''}
                 </span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 7 }}>
