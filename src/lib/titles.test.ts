@@ -24,15 +24,16 @@ function party(start: string, members: Member[], opts: { end?: string | null; am
 const at = (iso: string, type: DrinkType = 'beer', mega = false): DrinkLogEntry => ({ at: iso, type, mega });
 
 describe('computeMetrics', () => {
-  it('進行中の回と0杯の人を除き、メガも1杯として数える', () => {
+  it('進行中の回と0杯の人を除き、メガは2杯として数える', () => {
     const ps = [
       party('2026-11-01T10:00:00Z', [member(A, { regular: { beer: 2 }, mega: { beer: 1 } }), member(B)]),
       party('2026-11-02T10:00:00Z', [member(A, { regular: { beer: 9 } })], { end: null }),
     ];
     const ms = computeMetrics(ps, [A, B]);
     expect(ms.map((m) => m.id)).toEqual(['a']);
-    expect(ms[0].cups).toBe(3);
+    expect(ms[0].cups).toBe(4);
     expect(ms[0].megaCups).toBe(1);
+    expect(ms[0].megaRate).toBeCloseTo(1 / 3); // メガ率は頼んだ回数の割合
     expect(ms[0].attendance).toBe(1);
   });
 
@@ -84,6 +85,12 @@ describe('computeMetrics', () => {
     expect(a.pace).toBe(2);
     expect(a.secondDrinkMin).toBe(30);
     expect(b.pace).toBeNull();
+  });
+
+  it('ペースもメガは2杯分として数える', () => {
+    const log = [at('2026-11-01T10:00:00Z'), at('2026-11-01T10:30:00Z', 'beer', true)];
+    const ps = [party('2026-11-01T10:00:00Z', [member(A, { regular: { beer: 1 }, mega: { beer: 1 }, log })])];
+    expect(computeMetrics(ps, [A])[0].pace).toBe(4);
   });
 
   it('後半の勢いとラスト30分は飲み会の時間で区切る', () => {

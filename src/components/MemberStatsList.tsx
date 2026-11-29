@@ -3,7 +3,8 @@ import { formatYen } from '../lib/format';
 import { emptyDrinks, rosterOf } from '../lib/party';
 import { megaTotal, pureAlcoholGrams, beerCans } from '../lib/alcohol';
 import { useApp } from '../context/AppContext';
-import { cupsShown } from '../lib/station';
+import { weightedCups } from '../lib/station';
+import { MEGA_VOLUME_FACTOR } from '../constants';
 
 interface MemberStat {
   name: string;
@@ -23,10 +24,10 @@ export function getMemberStats(historyArray: Party[], roster: { id: string; name
   historyArray.forEach((p) => {
     p.members?.forEach((m) => {
       if (!stats[m.id]) return;
-      // メガも1杯として数える（totalDrinks は通常杯だけでメガを含まない）
-      stats[m.id].totalDrinks += cupsShown(m);
+      // メガは2杯として数える（totalDrinks は通常杯だけでメガを含まない）
+      stats[m.id].totalDrinks += weightedCups(m);
       for (const key of ['beer', 'highball', 'sour', 'other'] as const) {
-        stats[m.id].drinks[key] += (m.drinks?.[key] || 0) + (m.megaDrinks?.[key] || 0);
+        stats[m.id].drinks[key] += (m.drinks?.[key] || 0) + (m.megaDrinks?.[key] || 0) * MEGA_VOLUME_FACTOR;
       }
       stats[m.id].megaCups += megaTotal(m);
       stats[m.id].pureAlcohol += pureAlcoholGrams(m);

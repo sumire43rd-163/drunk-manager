@@ -1,6 +1,6 @@
 import { DRINK_TYPES, MEGA_VOLUME_FACTOR, BEER_CAN_GRAMS } from '../constants';
 import type { DrinkLogEntry, DrinkType, Member, Party } from '../types';
-import { cupsShown } from './station';
+import { cupsShown, weightedCups } from './station';
 import { megaTotal, pureAlcoholGrams } from './alcohol';
 
 // 設計: docs/superpowers/specs/2026-11-29-titles-karte-design.md
@@ -22,10 +22,13 @@ function memberIn(p: Party, id: string): Member | undefined {
   return p.members?.find((m) => m.id === id);
 }
 
+// 杯数はメガ＝2杯で数える
 function cupsIn(p: Party, id: string): number {
   const m = memberIn(p, id);
-  return m ? cupsShown(m) : 0;
+  return m ? weightedCups(m) : 0;
 }
+
+const weightOf = (e: DrinkLogEntry) => (e.mega ? MEGA_VOLUME_FACTOR : 1);
 
 // 午前5時区切りの日付。0時過ぎに始まった二次会を同じ夜に数える
 export function nightKey(iso: string): string {
@@ -47,14 +50,17 @@ function volumeMl(m: Member): number {
   }, 0);
 }
 
-function sortedTimes(log: DrinkLogEntry[]): number[] {
-  return log.map((e) => Date.parse(e.at)).filter(Number.isFinite).sort((a, b) => a - b);
+function sortedEntries(log: DrinkLogEntry[]): { t: number; w: number }[] {
+  return log
+    .map((e) => ({ t: Date.parse(e.at), w: weightOf(e) }))
+    .filter((e) => Number.isFinite(e.t))
+    .sort((a, b) => a.t - b.t);
 }
 
-// まとめ押しを除いた時刻。酔って「さっきの3杯分」と連打した分は間隔の計算を歪めるだけなので捨てる
-function paceTimes(log: DrinkLogEntry[]): number[] {
-  const ts = sortedTimes(log);
-  return ts.filter((t, i) => i === 0 || t - ts[i - 1] > BATCH_MS);
+// まとめ押しを除いた記録。酔って「さっきの3杯分」と連打した分は間隔の計算を歪めるだけなので捨てる
+function paceEntries(log: DrinkLogEntry[]): { t: number; w: number }[] {
+  const es = sortedEntries(log);
+  return es.filter((e, i) => i === 0 || e.t - es[i - 1].t > BATCH_MS);
 }
 
 function mean(xs: number[]): number | null {
@@ -107,7 +113,8 @@ export function computeMetrics(parties: Party[], people: Person[]): MemberMetric
   const base = present.map((person): MemberMetrics => {
     const mine = ps.filter((p) => cupsIn(p, person.id) > 0);
     const ms = mine.map((p) => memberIn(p, person.id)!);
-    const cups = ms.reduce((s, m) => s + cupsShown(m), 0);
+    const cups = ms.reduce((s, m) => s + weightedCups(m), 0);
+    const orders = ms.reduce((s, m) => s + cupsShown(m), 0);
     const megaCups = ms.reduce((s, m) => s + megaTotal(m), 0);
 
     const nights = new Map<string, number>();
@@ -115,7 +122,7 @@ export function computeMetrics(parties: Party[], people: Person[]): MemberMetric
 
     const typeShare = Object.fromEntries(DRINK_TYPES.map((d) => [
       d.id,
-      ms.reduce((s, m) => s + (m.drinks?.[d.id] || 0) + (m.megaDrinks?.[d.id] || 0), 0) / cups,
+      ms.reduce((s, m) => s + (m.drinks?.[d.id] || 0) + (m.megaDrinks?.[d.id] || 0) * MEGA_VOLUME_FACTOR, 0) / cups,
     ])) as Record<DrinkType, number>;
 
     // ペース系は drinkLog がある回だけ
@@ -125,19 +132,20 @@ export function computeMetrics(parties: Party[], people: Person[]): MemberMetric
     mine.forEach((p) => {
       const log = memberIn(p, person.id)!.drinkLog;
       if (!log || log.length === 0) return;
-      const kept = paceTimes(log);
+      const kept = paceEntries(log);
       if (kept.length >= 2) {
-        intervals += kept.length - 1;
-        spanMs += kept[kept.length - 1] - kept[0];
-        seconds.push((kept[1] - kept[0]) / 60_000);
+        // 1杯目は起点なので数えない。メガは2杯分
+        intervals += kept.slice(1).reduce((s, e) => s + e.w, 0);
+        spanMs += kept[kept.length - 1].t - kept[0].t;
+        seconds.push((kept[1].t - kept[0].t) / 60_000);
       }
       const dur = durationMs(p);
       if (dur === null) return;
       const start = Date.parse(p.startTime);
       const end = start + dur;
-      const all = sortedTimes(log);
-      all.forEach((t) => (t < start + dur / 2 ? early++ : late++));
-      spurts.push(all.filter((t) => t >= end - 30 * 60_000).length);
+      const all = sortedEntries(log);
+      all.forEach((e) => (e.t < start + dur / 2 ? (early += e.w) : (late += e.w)));
+      spurts.push(all.filter((e) => e.t >= end - 30 * 60_000).reduce((s, e) => s + e.w, 0));
     });
 
     let run = 0, bestStreak = 0;
@@ -168,7 +176,8 @@ export function computeMetrics(parties: Party[], people: Person[]): MemberMetric
       lateBoost: early > 0 ? late / early - 1 : null,
       lastSpurt: mean(spurts),
       typeShare,
-      megaRate: megaCups / cups,
+      // メガ率は「頼んだ回数」の割合。2杯換算にすると3回に1回のメガが半分に見えてしまう
+      megaRate: megaCups / orders,
       attendance: mine.length / ps.length,
       streak: run,
       bestStreak,
@@ -209,13 +218,13 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
 export const TITLES: Record<TitleId, TitleDef> = {
-  total: { name: '通算王', desc: 'いちばん多く飲んだ人。', formula: '杯数の合計（メガも1杯）', value: (m) => m.cups, format: (v) => `${v}杯` },
+  total: { name: '通算王', desc: 'いちばん多く飲んだ人。', formula: '杯数の合計（メガは2杯）', value: (m) => m.cups, format: (v) => `${v}杯` },
   sake: { name: '酒豪王', desc: 'いちばん肝臓を働かせた人。', formula: '純アルコール量の合計', value: (m) => m.alcoholG, format: (v) => `${Math.round(v)}g` },
   burst: { name: '一撃王', desc: '1軒でいちばん飲んだ人。', formula: '1軒での杯数の最大', value: (m) => m.bestParty, format: (v) => `${v}杯` },
   speed: { name: '最速王', desc: 'いちばん速いペースで飲む人。', formula: '1時間あたりの杯数（1杯ごとの記録がある回のみ）', value: (m) => m.pace, format: (v) => `${round1(v)}杯/h` },
   average: { name: 'アベレージ王', desc: '1軒あたりよく飲む人。', formula: '杯数 ÷ 参加回数', value: (m) => m.perParty, format: (v) => `${round1(v)}杯` },
   attendance: { name: '皆勤王', desc: 'よく来る人。', formula: '参加回数 ÷ この期間の飲み会数（1杯以上で参加）', value: (m) => m.attendance, format: pct },
-  mega: { name: 'メガ王', desc: 'メガをいちばん頼んだ人。', formula: 'メガ杯数の合計', value: (m) => m.megaCups, format: (v) => `${v}杯` },
+  mega: { name: 'メガ王', desc: 'メガをいちばん頼んだ人。', formula: 'メガを頼んだ回数', value: (m) => m.megaCups, format: (v) => `${v}回` },
 };
 
 export interface RankRow { id: string; name: string; value: number; rank: number }
