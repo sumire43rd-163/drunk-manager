@@ -1,10 +1,9 @@
 import { Honors } from '../../components/Honors';
+import { PeriodHero } from '../../components/PeriodHero';
 import type { Party } from '../../types';
 import { MemberStatsList } from '../../components/MemberStatsList';
 import { useApp } from '../../context/AppContext';
 import { DateNavigator } from '../../components/DateNavigator';
-import { StatMetric } from '../../components/StatMetric';
-import { formatYen } from '../../lib/format';
 
 interface Props {
   historyData: Party[];
@@ -15,7 +14,6 @@ export function YearStats({ historyData, statsDate }: Props) {
   const { dispatch } = useApp();
   const y = statsDate.getFullYear();
   const yearHistory = historyData.filter((p) => new Date(p.startTime).getFullYear() === y);
-  const totalSpent = yearHistory.reduce((s, p) => s + (p.totalAmount || 0), 0);
   const monthTotals = Array(12).fill(0) as number[];
   yearHistory.forEach((p) => { monthTotals[new Date(p.startTime).getMonth()] += p.totalAmount || 0; });
   const maxMonth = Math.max(...monthTotals, 1);
@@ -30,10 +28,7 @@ export function YearStats({ historyData, statsDate }: Props) {
   return (
     <div>
       <DateNavigator label={`${y}年`} onPrev={() => changeYear(-1)} onNext={() => changeYear(1)} />
-      <div className="mb-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-        <StatMetric label={`${y}年の宴`} size="md" value={<>{yearHistory.length} 回</>} />
-        <StatMetric label={`${y}年に使った金額`} size="md" value={formatYen(totalSpent)} accent />
-      </div>
+      <PeriodHero parties={yearHistory} heading="YEARLY" kingLabel={`${y}年の王`} periodLabel={`${y}年`} spentLabel={`${y}年に使った金額`} />
       <Honors parties={yearHistory} periodLabel={`${y}年`} />
       <MemberStatsList historyArray={yearHistory} title={`${y}年の番付`} />
       <div className="glass p-4 mb-4">

@@ -1,11 +1,11 @@
 import { Honors } from '../../components/Honors';
+import { PeriodHero } from '../../components/PeriodHero';
 import type { Party } from '../../types';
 import { MemberStatsList } from '../../components/MemberStatsList';
 import { useApp } from '../../context/AppContext';
 import { DateNavigator } from '../../components/DateNavigator';
-import { StatMetric } from '../../components/StatMetric';
 import { PartyHistoryCard } from '../../components/PartyHistoryCard';
-import { formatYen, partyName } from '../../lib/format';
+import { partyName } from '../../lib/format';
 
 interface Props {
   historyData: Party[];
@@ -21,7 +21,6 @@ export function DayStats({ historyData, statsDate, onEditParty, onDeleteParty }:
     const pd = new Date(p.startTime);
     return pd.getFullYear() === y && pd.getMonth() === m && pd.getDate() === d;
   });
-  const totalSpent = dayHistory.reduce((s, p) => s + (p.totalAmount || 0), 0);
   const sorted = [...dayHistory].sort((a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime());
 
   function changeDate(delta: number) {
@@ -33,10 +32,7 @@ export function DayStats({ historyData, statsDate, onEditParty, onDeleteParty }:
   return (
     <div>
       <DateNavigator label={`${y}年 ${m + 1}月 ${d}日`} onPrev={() => changeDate(-1)} onNext={() => changeDate(1)} />
-      <div className="mb-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-        <StatMetric label="この夜の宴" size="md" value={<>{dayHistory.length} 回</>} />
-        <StatMetric label="この夜のお会計" size="md" value={formatYen(totalSpent)} accent />
-      </div>
+      <PeriodHero parties={dayHistory} heading="THE NIGHT" kingLabel="この夜の王" periodLabel="この夜" spentLabel="この夜のお会計" />
       <Honors parties={dayHistory} periodLabel="この夜" />
       <MemberStatsList historyArray={dayHistory} title="この夜の番付" />
       <h3 className="text-muted" style={{ marginBottom: '0.5rem', fontSize: '0.9rem' }}>この夜の宴</h3>
