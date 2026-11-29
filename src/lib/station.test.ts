@@ -31,6 +31,32 @@ describe('applyDrink', () => {
     expect(applyDrink(base(), 'beer', true, -1).megaDrinks?.beer).toBe(0);
   });
 
+  it('時刻を渡した+1は drinkLog に種類・メガ・時刻を積む', () => {
+    let m = applyDrink(base(), 'beer', false, 1, '2026-11-29T19:00:00.000Z');
+    m = applyDrink(m, 'highball', true, 1, '2026-11-29T19:20:00.000Z');
+    expect(m.drinkLog).toEqual([
+      { at: '2026-11-29T19:00:00.000Z', type: 'beer', mega: false },
+      { at: '2026-11-29T19:20:00.000Z', type: 'highball', mega: true },
+    ]);
+  });
+
+  it('時刻なしの+1（履歴の後追い編集）は drinkLog に残さない', () => {
+    expect(applyDrink(base(), 'beer', false, 1).drinkLog).toBeUndefined();
+  });
+
+  it('−1は同じ種類・サイズの最後の記録だけを消す', () => {
+    let m = applyDrink(base(), 'beer', false, 1, 't1');
+    m = applyDrink(m, 'beer', true, 1, 't2');
+    m = applyDrink(m, 'beer', false, 1, 't3');
+    m = applyDrink(m, 'beer', false, -1);
+    expect(m.drinkLog?.map((e) => e.at)).toEqual(['t1', 't2']);
+  });
+
+  it('0杯からの−1は drinkLog に触らない', () => {
+    const m = applyDrink(applyDrink(base(), 'sour', false, 1, 't1'), 'beer', false, -1);
+    expect(m.drinkLog?.map((e) => e.at)).toEqual(['t1']);
+  });
+
   it('+1してから−1すると元に戻る（取り消し）', () => {
     const m = applyDrink(applyDrink(base(), 'other', false, 1), 'other', false, -1);
     expect(m).toEqual(base());

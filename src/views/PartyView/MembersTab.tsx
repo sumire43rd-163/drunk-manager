@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import type { Member, PartyState } from '../../types';
+import type { DrinkType, Member, PartyState } from '../../types';
 import { DRINK_TYPES } from '../../constants';
-import { emptyDrinks, zeroMember } from '../../lib/party';
+import { zeroMember } from '../../lib/party';
+import { applyDrink } from '../../lib/station';
 import { megaTotal } from '../../lib/alcohol';
 import { updateMemberDrinks } from '../../lib/db';
 import { useRoster } from '../../hooks/useRoster';
@@ -34,18 +35,10 @@ export function MembersTab({ partyState, onUpdate }: Props) {
 
   function updateDrink(mId: string, type: string, delta: 1 | -1, target: 'regular' | 'mega') {
     let changed: Member | undefined;
+    const at = state.editingExistingParty ? undefined : new Date().toISOString();
     const members = partyState.members.map((m): Member => {
       if (m.id !== mId) return m;
-      if (target === 'mega') {
-        const current = m.megaDrinks ?? emptyDrinks();
-        const count = Math.max(0, (current[type as keyof Member['drinks']] || 0) + delta);
-        changed = { ...m, megaDrinks: { ...current, [type]: count } };
-        return changed;
-      }
-      const count = Math.max(0, (m.drinks[type as keyof Member['drinks']] || 0) + delta);
-      const prev = m.drinks[type as keyof Member['drinks']] || 0;
-      const diff = count - prev;
-      changed = { ...m, drinks: { ...m.drinks, [type]: count }, totalDrinks: m.totalDrinks + diff };
+      changed = applyDrink(m, type as DrinkType, target === 'mega', delta, at);
       return changed;
     });
     const updated = { ...partyState, members };

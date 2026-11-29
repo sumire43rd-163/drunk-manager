@@ -59,7 +59,7 @@ export function StationView({ partyState, onUpdate, onExit }: Props) {
     let changed: Member | undefined;
     const members = partyState.members.map((m) => {
       if (m.id !== memberId) return m;
-      changed = applyDrink(m, type, mega, delta);
+      changed = applyDrink(m, type, mega, delta, state.editingExistingParty ? undefined : new Date().toISOString());
       return changed;
     });
     onUpdate({ ...partyState, members });

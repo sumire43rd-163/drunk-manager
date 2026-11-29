@@ -3,12 +3,21 @@ export type PartyTab = 'members' | 'split' | 'summary';
 export type StatsTab = 'day' | 'month' | 'year' | 'all' | 'search';
 export type AppView = 'loading' | 'login' | 'groupSetup' | 'home' | 'party' | 'stats' | 'shareChoice' | 'memberManage';
 
+// 1杯ごとの記録。杯数の正は drinks/megaDrinks で、こちらはペース系の集計にだけ使う補助データ。
+// at は「注文した時刻」ではなく「+1 を押した時刻」。
+export interface DrinkLogEntry {
+  at: string;
+  type: DrinkType;
+  mega: boolean;
+}
+
 export interface Member {
   id: string;
   name: string;
   drinks: Record<DrinkType, number>;
   megaDrinks?: Record<DrinkType, number>;
   totalDrinks: number;
+  drinkLog?: DrinkLogEntry[];
 }
 
 export interface Party {
