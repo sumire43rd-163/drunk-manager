@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext';
 import { auth } from '../firebase';
 import { leaveGroup, updateInviteCode } from '../lib/db';
 import { logout } from '../lib/auth';
-import { createNewParty, rosterOf, findActiveParty, buildEditPartyState } from '../lib/party';
+import { createNewParty, rosterOf, findActiveParty, buildEditPartyState, createBackfillPartyState } from '../lib/party';
 import { kingOf, lastFinishedParty, partyHighlight } from '../lib/highlights';
 import { cupsShown } from '../lib/station';
 import { formatYen, partyName } from '../lib/format';
@@ -94,6 +94,20 @@ export function HomeView() {
     }
   }
 
+  function handleBackfill() {
+    const group = state.groupInfo;
+    if (!group) return;
+    if (rosterOf(group).length === 0) {
+      alert('まずメンバー名簿に仲間を追加してください。');
+      dispatch({ type: 'SET_VIEW', view: 'memberManage' });
+      return;
+    }
+    dispatch({ type: 'SET_EDITING_EXISTING', value: true });
+    dispatch({ type: 'SET_PARTY_STATE', party: createBackfillPartyState(rosterOf(group)) });
+    dispatch({ type: 'SET_PARTY_TAB', tab: 'members' });
+    dispatch({ type: 'SET_VIEW', view: 'party' });
+  }
+
   async function handleLeaveGroup() {
     const user = auth.currentUser;
     const group = state.groupInfo;
@@ -153,6 +167,9 @@ export function HomeView() {
           </span>
         </span>
         <span className="btn-3d-ic"><DrinkIcon type="beer" size={46} color="#3A0020" strokeWidth={1.9} /></span>
+      </button>
+      <button onClick={handleBackfill} className="btn btn-sm" style={{ alignSelf: 'center', marginTop: '-0.3rem' }}>
+        記録し忘れた夜を、後から記す
       </button>
 
       <div className="sec-divider" style={{ marginBottom: 0 }}><span>振り返る</span><div className="sec-line" /></div>

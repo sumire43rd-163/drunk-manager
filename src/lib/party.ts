@@ -71,6 +71,17 @@ export async function createNewParty(groupId: string, roster: Roster, rawText = 
   };
 }
 
+// 後日記録用の PartyState。id が null のまま編集モードで開き、保存時に初めて Firestore に作る
+// （途中でやめても空の記録が残らず、進行中の宴として他の人に「合流」も出ない）
+export function createBackfillPartyState(roster: Roster): PartyState {
+  return {
+    id: null, areaName: '', storeName: '', startTime: null,
+    members: createInitialMembers(roster),
+    split: { totalAmount: 0, roles: defaultSplitRoles(roster) },
+    summary: { rawText: '', result: '' },
+  };
+}
+
 // Firestore から読んだ raw members（マップ / 旧配列 / 欠損）を常に Member[] に正規化する。
 // 既存履歴（配列形式）も新形式（マップ）も透過的に扱えるため、データ移行が不要になる。
 export function membersToArray(raw: unknown): Member[] {
