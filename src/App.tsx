@@ -3,7 +3,8 @@ import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from './firebase';
 import { useApp } from './context/AppContext';
 import { isUserAllowed } from './lib/auth';
-import { findUserGroup, listenToParties, migrateLocalData } from './lib/db';
+import { findUserGroups, listenToParties, migrateLocalData } from './lib/db';
+import { loadLastGroupId, pickActiveGroup, saveLastGroupId } from './lib/activeGroup';
 import { LoadingView } from './views/LoadingView';
 import { LoginView } from './views/LoginView';
 import { GroupSetupView } from './views/GroupSetupView';
@@ -32,7 +33,7 @@ export function App() {
       }
 
       try {
-        const group = await findUserGroup(user.uid);
+        const group = pickActiveGroup(await findUserGroups(user.uid), loadLastGroupId());
         if (group) {
           dispatch({ type: 'SET_GROUP', group });
 
@@ -61,6 +62,7 @@ export function App() {
   // 履歴リスナーの唯一の所有者。groupId の変更・null 化（退出/ログアウト/追放）で自動解除される
   useEffect(() => {
     if (!groupId) return;
+    saveLastGroupId(groupId);
     return listenToParties(
       groupId,
       (parties) => dispatch({ type: 'SET_HISTORY', parties }),

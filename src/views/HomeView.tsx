@@ -248,6 +248,7 @@ export function HomeView() {
             </div>
           )}
           <button onClick={() => dispatch({ type: 'SET_VIEW', view: 'memberManage' })} className="btn w-full">メンバー名簿を編集</button>
+          <button onClick={() => dispatch({ type: 'SET_VIEW', view: 'groupSetup' })} className="btn w-full">別のクラブへ切り替える・作る</button>
           <button onClick={() => setDialog('leave')} className="btn btn-danger-line w-full">このクラブを抜ける</button>
         </div>
       )}

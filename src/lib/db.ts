@@ -53,10 +53,9 @@ export async function joinGroupByCode(inviteCode: string, uid: string, email: st
   if (!codeSnap.exists()) throw new Error('招待コードが見つかりません');
   const groupId = codeSnap.data().groupId as string;
 
-  // 1人1グループの不変条件。対象グループに参加済みならそのまま返す
-  const current = await findUserGroup(uid);
-  if (current?.id === groupId) return current;
-  if (current) throw new Error('既に別のグループに参加しています。先に退出してください。');
+  // 参加済みならそのまま返す（複数クラブへの所属は可）
+  const already = (await findUserGroups(uid)).find((g) => g.id === groupId);
+  if (already) return already;
 
   // メンバーになる前は group を読めないため、事前 read なしで自分だけを追加する
   // （arrayUnion の結果がルールの joinsSelf を満たす）
@@ -103,15 +102,13 @@ function createdAtMillis(createdAt: unknown): number {
   return createdAt instanceof Timestamp ? createdAt.toMillis() : 0;
 }
 
-export async function findUserGroup(uid: string): Promise<Group | null> {
+// 所属している全クラブ。並びは createdAt 最古順で決定的にする
+export async function findUserGroups(uid: string): Promise<Group[]> {
   const q = query(collection(db, 'groups'), where('memberUids', 'array-contains', uid));
   const snapshot = await getDocs(q);
-  if (snapshot.empty) return null;
-
-  // 複数グループ所属は想定外だが、返す1件を createdAt 最古で決定的にする
   const groups = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Group);
   groups.sort((a, b) => createdAtMillis(a.createdAt) - createdAtMillis(b.createdAt));
-  return groups[0];
+  return groups;
 }
 
 export async function leaveGroup(groupId: string, uid: string, email: string): Promise<void> {

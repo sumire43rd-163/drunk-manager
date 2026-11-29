@@ -19,7 +19,7 @@ import { resolve } from 'node:path';
 import {
   createGroup,
   createParty,
-  findUserGroup,
+  findUserGroups,
   joinGroupByCode,
   leaveGroup,
   listenToParties,
@@ -217,7 +217,7 @@ describe('グループ作成・参加', () => {
     expect(joined.memberEmails).toContain(USER_B.email);
   });
 
-  it('別グループ所属中の joinGroupByCode は拒否される（1人1グループ）', async () => {
+  it('別グループ所属中でも joinGroupByCode で追加参加できる（複数クラブ）', async () => {
     // B が自分のグループを持っている状態を作る
     await signInAs(USER_B);
     await createGroup('Bのグループ', TEST_MEMBERS, USER_B.uid, USER_B.email, 'BHOME1');
@@ -228,9 +228,10 @@ describe('グループ作成・参加', () => {
 
     // B が A のグループに参加しようとする
     await signInAs(USER_B);
-    await expect(joinGroupByCode('AHOME1', USER_B.uid, USER_B.email)).rejects.toThrow(
-      '既に別のグループに参加しています',
-    );
+    const joined = await joinGroupByCode('AHOME1', USER_B.uid, USER_B.email);
+    expect(joined.memberUids).toContain(USER_B.uid);
+    const codes = (await findUserGroups(USER_B.uid)).map((g) => g.inviteCode).sort();
+    expect(codes).toEqual(['AHOME1', 'BHOME1']);
   });
 
   it('参加済みグループへの joinGroupByCode はそのまま Group を返す', async () => {
@@ -670,9 +671,9 @@ describe('groups 更新ルールの最小権限', () => {
   });
 });
 
-describe('findUserGroup の決定性', () => {
-  it('複数グループ所属時は createdAt 最古のグループを返す', async () => {
-    // ルール無効化で「A が2つのグループに所属」という異常データを直接作る
+describe('findUserGroups の並び', () => {
+  it('複数グループ所属時は createdAt 最古順に返す', async () => {
+    // createdAt を固定するためルール無効化で直接作る
     let oldId = '';
     let newId = '';
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
@@ -702,9 +703,8 @@ describe('findUserGroup の決定性', () => {
     });
 
     await signInAs(USER_A);
-    const found = await findUserGroup(USER_A.uid);
-    expect(found?.id).toBe(oldId);
-    void newId;
+    const found = await findUserGroups(USER_A.uid);
+    expect(found.map((g) => g.id)).toEqual([oldId, newId]);
   });
 });
 
@@ -829,11 +829,11 @@ describe('groups の read はメンバー限定', () => {
     await assertFails(bCtx.firestore().collection('groups').doc(group.id).get());
   });
 
-  it('非メンバーの findUserGroup に他人のグループは返らない', async () => {
+  it('非メンバーの findUserGroups に他人のグループは返らない', async () => {
     await createGroup('Aだけのグループ', TEST_MEMBERS, USER_A.uid, USER_A.email, 'ONLYA1');
     await signInAs(USER_B);
-    const found = await findUserGroup(USER_B.uid);
-    expect(found).toBeNull();
+    const found = await findUserGroups(USER_B.uid);
+    expect(found).toEqual([]);
   });
 
   it('メンバー本人は自分のグループを get できる', async () => {
