@@ -1,3 +1,4 @@
+import { Honors } from '../../components/Honors';
 import type { Party } from '../../types';
 import { MemberStatsList } from '../../components/MemberStatsList';
 import { useApp } from '../../context/AppContext';
@@ -32,6 +33,7 @@ export function YearStats({ historyData, statsDate }: Props) {
       <div className="mb-4">
         <StatMetric label={`${y}年に使った金額`} value={formatYen(totalSpent)} accent caption={`${yearHistory.length}回の宴`} />
       </div>
+      <Honors parties={yearHistory} periodLabel={`${y}年`} />
       <MemberStatsList historyArray={yearHistory} title={`${y}年の番付`} />
       <div className="glass p-4 mb-4">
         <h3 className="text-center text-muted" style={{ fontSize: '0.85rem' }}>月ごとの金額</h3>

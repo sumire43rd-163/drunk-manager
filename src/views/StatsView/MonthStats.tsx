@@ -1,3 +1,4 @@
+import { Honors } from '../../components/Honors';
 import type { Party } from '../../types';
 import { MemberStatsList } from '../../components/MemberStatsList';
 import { useApp } from '../../context/AppContext';
@@ -47,6 +48,7 @@ export function MonthStats({ historyData, statsDate, onEditParty, onDeleteParty 
         <StatMetric label="使った金額" size="md" accent value={formatYen(totalSpent)} />
       </div>
       <Podium historyArray={monthHistory} month={m + 1} />
+      <Honors parties={monthHistory} periodLabel={`${m + 1}月`} />
       <MemberStatsList historyArray={monthHistory} title={`${m + 1}月の番付`} />
       <div className="glass p-3 mb-4">
         <div className="text-muted" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2, textAlign: 'center', marginBottom: '0.5rem', fontSize: '0.8rem' }}>

@@ -541,6 +541,38 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
   100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1.2); }
 }
 
+/* ── 番付の称号とカルテ（トレカ）── */
+@layer components {
+  .title-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .title-tile {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 10px 12px;
+    border: none; border-radius: 12px; text-align: left; color: var(--text-primary); font: inherit;
+    background: rgba(0, 0, 0, 0.32); box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.35);
+    &:active { transform: scale(0.98); }
+  }
+  .title-tile.empty { opacity: 0.6; }
+  .deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .mini-card {
+    aspect-ratio: 5 / 7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px;
+    border: none; border-radius: 10px; color: var(--text-primary); font: inherit;
+    background: linear-gradient(180deg, #4a0846, #12021a); box-shadow: inset 0 0 0 1.5px rgba(255, 213, 74, 0.5);
+    &:active { transform: scale(0.97); }
+  }
+  .mini-card.r-SSR { box-shadow: inset 0 0 0 2px var(--accent-color), 0 0 14px rgba(255, 184, 0, 0.6); }
+  .karte-frame { padding: 3px; border-radius: 20px; background: var(--accent-gradient); box-shadow: 0 0 24px rgba(255, 184, 0, 0.45); }
+  .karte-inner {
+    border-radius: 17px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px;
+    background: linear-gradient(180deg, #4a0846 0%, #1e0424 60%, #12021a 100%); animation: fadeIn 0.25s ease-out;
+  }
+  .karte-neta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); }
+  .karte-sec { margin-top: 10px; font-size: 0.8rem; font-weight: 700; color: var(--accent-color); letter-spacing: 0.12em; }
+  .karte-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 1px solid rgba(255, 213, 74, 0.15); }
+  .dot-track { position: relative; height: 16px; }
+  .dot-track::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: rgba(255, 213, 74, 0.25); }
+  .dot-track i { position: absolute; top: 4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--text-faint); opacity: 0.7; }
+  .dot-track i.me { top: 1px; width: 14px; height: 14px; margin-left: -7px; background: var(--accent-color); opacity: 1; box-shadow: 0 0 8px #ffb800; }
+}
+
 /* 動きを減らす設定では、装飾アニメーションを止める（タップのフィードバックや状態表示は残す） */
 @media (prefers-reduced-motion: reduce) {
   body::before, .station::before, .rays, .ticker, .btn-3d::after, .st-mega::after, .crown-pulse, .mega-toggle.on, .st-particle { animation: none; }

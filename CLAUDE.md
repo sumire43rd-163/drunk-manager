@@ -22,7 +22,8 @@ src/
 │   └── AppContext.tsx  # グローバル状態（useReducer）。editingExistingPartyフラグあり
 ├── lib/
 │   ├── db.ts           # Firestoreの全操作（**ステートレス。groupId は全関数の第一引数**）
-│   └── highlights.ts   # 順位・今夜の王・前回の戦績（純粋関数）
+│   ├── highlights.ts   # 順位・今夜の王・前回の戦績（純粋関数）
+│   └── titles.ts       # 番付7称号とカルテ（トレカ）の集計。設計は docs/superpowers/specs/2026-11-29-titles-karte-design.md
 └── views/
     ├── HomeView.tsx
     ├── PartyView/      # MembersTab・SplitTab・SummaryTab
@@ -85,6 +86,7 @@ VITE_FIREBASE_APP_ID
 - 共通クラス（`src/index.css` の `@layer components`）: `glass`/`panel-gold`/`panel-neon`（パネル）・`btn`/`btn-primary`/`btn-pink`/`btn-danger`（ボタン）・`btn-3d`/`btn-3d-dark`（ヒーローCTA）・`chrome`/`num`/`disp`（文字）・`party-tabs`（タブ）・`seat`/`drink-btn`/`gem-*`（杯数）・`medal-*`・`seg`（支払いの割合）・`dialog`（確認）・`rays`（後光）。**カスタムクラスは必ず `@layer components`**（Tailwind v4）
 - 確認は端末標準の `confirm()` ではなく `ConfirmDialog` を使う（宴を締める・記録を消す・クラブを抜ける・ログアウト・名簿から外す）。背景タップでは閉じない
 - 文言は世界観に合わせて書き換え済み（宴をはじめる／宴の最中／杯数・お会計・名場面タブ／栄光の記録／招待状の合言葉 など）
+- 期間ごとの称号とカルテは `components/Honors.tsx`（＋`KarteModal.tsx`）。1杯ごとの時刻は `Member.drinkLog`（履歴の後追い編集では記録しない）
 - 順位・王冠は `lib/highlights.ts`（メガ込みの杯数で順位、同数は同順位、単独首位のみ王）。杯数タブは席順固定のまま（タップ中にボタン位置を動かさない）
 - **データの無いUIは出さない**: ログインユーザー↔メンバーの紐付けが未実装のため「自分の席」ハイライトはしない。プレゼンス未実装のため人数は出さず「LIVE 同期中」とだけ表示する
 - `prefers-reduced-motion` では装飾アニメーション（電球・後光・掲示板・光の走り）を止める

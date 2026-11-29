@@ -1,3 +1,4 @@
+import { Honors } from '../../components/Honors';
 import type { Party } from '../../types';
 import { MemberStatsList, getMemberStats } from '../../components/MemberStatsList';
 import { useApp } from '../../context/AppContext';
@@ -34,6 +35,7 @@ export function AllStats({ historyData }: Props) {
           <StatMetric label="通算で使った金額" size="md" value={formatYen(totalSpent)} accent />
         </div>
       </section>
+      <Honors parties={historyData} periodLabel="通算" />
       <MemberStatsList historyArray={historyData} title="通算の番付" />
     </div>
   );

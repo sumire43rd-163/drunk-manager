@@ -1,3 +1,4 @@
+import { Honors } from '../../components/Honors';
 import type { Party } from '../../types';
 import { MemberStatsList } from '../../components/MemberStatsList';
 import { useApp } from '../../context/AppContext';
@@ -35,6 +36,7 @@ export function DayStats({ historyData, statsDate, onEditParty, onDeleteParty }:
       <div className="mb-4">
         <StatMetric label="この夜のお会計" value={formatYen(totalSpent)} accent caption={`${dayHistory.length}回の宴`} />
       </div>
+      <Honors parties={dayHistory} periodLabel="この夜" />
       <MemberStatsList historyArray={dayHistory} title="この夜の番付" />
       <h3 className="text-muted" style={{ marginBottom: '0.5rem', fontSize: '0.9rem' }}>この夜の宴</h3>
       <div className="flex flex-col gap-3 mb-4">
