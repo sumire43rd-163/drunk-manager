@@ -43,9 +43,9 @@ export function MonthStats({ historyData, statsDate, onEditParty, onDeleteParty 
   return (
     <div>
       <DateNavigator label={`${y}年 ${m + 1}月`} onPrev={() => changeMonth(-1)} onNext={() => changeMonth(1)} />
-      <div className="flex justify-between items-center mb-4 px-2">
-        <StatMetric label="宴の回数" size="md" value={<>{monthHistory.length}<span style={{ fontSize: '1rem', fontWeight: 'normal' }}>回</span></>} />
-        <StatMetric label="使った金額" size="md" accent value={formatYen(totalSpent)} />
+      <div className="mb-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+        <StatMetric label={`${m + 1}月の宴`} size="md" value={<>{monthHistory.length} 回</>} />
+        <StatMetric label={`${m + 1}月に使った金額`} size="md" value={formatYen(totalSpent)} accent />
       </div>
       <Podium historyArray={monthHistory} month={m + 1} />
       <Honors parties={monthHistory} periodLabel={`${m + 1}月`} />

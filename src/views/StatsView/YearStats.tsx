@@ -30,8 +30,9 @@ export function YearStats({ historyData, statsDate }: Props) {
   return (
     <div>
       <DateNavigator label={`${y}年`} onPrev={() => changeYear(-1)} onNext={() => changeYear(1)} />
-      <div className="mb-4">
-        <StatMetric label={`${y}年に使った金額`} value={formatYen(totalSpent)} accent caption={`${yearHistory.length}回の宴`} />
+      <div className="mb-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+        <StatMetric label={`${y}年の宴`} size="md" value={<>{yearHistory.length} 回</>} />
+        <StatMetric label={`${y}年に使った金額`} size="md" value={formatYen(totalSpent)} accent />
       </div>
       <Honors parties={yearHistory} periodLabel={`${y}年`} />
       <MemberStatsList historyArray={yearHistory} title={`${y}年の番付`} />

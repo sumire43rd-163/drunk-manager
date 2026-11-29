@@ -33,8 +33,9 @@ export function DayStats({ historyData, statsDate, onEditParty, onDeleteParty }:
   return (
     <div>
       <DateNavigator label={`${y}年 ${m + 1}月 ${d}日`} onPrev={() => changeDate(-1)} onNext={() => changeDate(1)} />
-      <div className="mb-4">
-        <StatMetric label="この夜のお会計" value={formatYen(totalSpent)} accent caption={`${dayHistory.length}回の宴`} />
+      <div className="mb-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+        <StatMetric label="この夜の宴" size="md" value={<>{dayHistory.length} 回</>} />
+        <StatMetric label="この夜のお会計" size="md" value={formatYen(totalSpent)} accent />
       </div>
       <Honors parties={dayHistory} periodLabel="この夜" />
       <MemberStatsList historyArray={dayHistory} title="この夜の番付" />
