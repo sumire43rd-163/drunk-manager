@@ -110,6 +110,7 @@ const SECTIONS: { title: string; rows: RowDef[]; note?: string }[] = [
       { label: '飲んだ総量', value: (m) => m.volumeMl, format: (v) => <>{(v / 1000).toFixed(1)}L<Sub>2Lペット{Math.round(v / 2000)}本分</Sub></> },
       { label: '肝臓（純アルコール）', value: (m) => m.alcoholG, format: (v) => <>{Math.round(v)}g<Sub>缶ビール{Math.round(v / BEER_CAN_GRAMS)}本分</Sub></> },
       { label: '1軒あたり', value: (m) => m.perParty, format: (v) => `${round1(v)}杯` },
+      { label: '1夜あたり', value: (m) => m.perNight, format: (v) => `${round1(v)}杯` },
     ],
   },
   {

@@ -88,6 +88,8 @@ export interface MemberMetrics {
   alcoholG: number;
   megaCups: number;
   perParty: number;
+  /** 二次会・三次会を合わせた1晩あたり（午前5時区切り） */
+  perNight: number;
   bestParty: number;
   bestNight: number;
   /** ここから下の null は「計算できる回が無い」 */
@@ -169,6 +171,7 @@ export function computeMetrics(parties: Party[], people: Person[]): MemberMetric
       alcoholG: ms.reduce((s, m) => s + pureAlcoholGrams(m), 0),
       megaCups,
       perParty: cups / mine.length,
+      perNight: cups / nights.size,
       bestParty: Math.max(...mine.map((p) => cupsIn(p, person.id))),
       bestNight: Math.max(...nights.values()),
       pace: spanMs > 0 ? intervals / (spanMs / 3_600_000) : null,

@@ -61,6 +61,8 @@ describe('computeMetrics', () => {
     expect(nightKey(ps[0].startTime)).toBe(nightKey(ps[1].startTime));
     expect(a.bestParty).toBe(4);
     expect(a.bestNight).toBe(7);
+    expect(a.perParty).toBe(3.5);
+    expect(a.perNight).toBe(7);
   });
 
   it('1杯の値段は支払額がある回だけで割る', () => {
