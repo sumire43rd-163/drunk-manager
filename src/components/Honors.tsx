@@ -5,6 +5,7 @@ import { TITLES, buildKartes, computeMetrics, peopleOf, rankBy, titlesOf } from 
 import type { TitleId } from '../lib/titles';
 import { FIXED_MEMBERS } from '../constants';
 import { KarteModal } from './KarteModal';
+import { badgesOf } from '../lib/badges';
 
 interface Props {
   parties: Party[];
@@ -22,6 +23,12 @@ export function Honors({ parties, periodLabel }: Props) {
     const metrics = computeMetrics(parties, peopleOf(state.groupInfo?.members ?? [...FIXED_MEMBERS], parties));
     return { metrics, titles: titlesOf(metrics), kartes: buildKartes(metrics) };
   }, [parties, state.groupInfo]);
+
+  // 実績は期間に関係なく生涯で数える
+  const badges = useMemo(
+    () => badgesOf(state.historyData, peopleOf(state.groupInfo?.members ?? [...FIXED_MEMBERS], state.historyData)),
+    [state.historyData, state.groupInfo],
+  );
 
   if (metrics.length === 0) return null;
   const karte = kartes.find((k) => k.metrics.id === openKarte);
@@ -95,7 +102,7 @@ export function Honors({ parties, periodLabel }: Props) {
         </div>
       )}
 
-      {karte && <KarteModal karte={karte} all={metrics} periodLabel={periodLabel} onClose={() => setOpenKarte(null)} />}
+      {karte && <KarteModal karte={karte} all={metrics} badges={badges[karte.metrics.id] ?? {}} periodLabel={periodLabel} onClose={() => setOpenKarte(null)} />}
     </>
   );
 }

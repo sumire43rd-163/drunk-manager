@@ -3,15 +3,18 @@ import type { ReactNode } from 'react';
 import { BEER_CAN_GRAMS, DRINK_TYPES } from '../constants';
 import type { Karte, MemberMetrics } from '../lib/titles';
 import { formatYen } from '../lib/format';
+import { BADGES } from '../lib/badges';
+import type { BadgeId, Unlocked } from '../lib/badges';
 
 interface Props {
   karte: Karte;
   all: MemberMetrics[];
   periodLabel: string;
+  badges: Unlocked;
   onClose: () => void;
 }
 
-export function KarteModal({ karte, all, periodLabel, onClose }: Props) {
+export function KarteModal({ karte, all, periodLabel, badges, onClose }: Props) {
   const [back, setBack] = useState(false);
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -35,9 +38,47 @@ export function KarteModal({ karte, all, periodLabel, onClose }: Props) {
         >
           {back ? <Back key="back" karte={karte} all={all} /> : <Front key="front" karte={karte} />}
         </button>
+        <Badges unlocked={badges} />
       </section>
     </div>
   );
+}
+
+function Badges({ unlocked }: { unlocked: Unlocked }) {
+  const [picked, setPicked] = useState<BadgeId | null>(null);
+  const count = BADGES.filter((b) => unlocked[b.id]).length;
+  const def = BADGES.find((b) => b.id === picked);
+  const at = picked ? unlocked[picked] : undefined;
+  return (
+    <div className="glass" style={{ padding: '12px 12px 10px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="flex justify-between items-baseline">
+        <span className="karte-sec" style={{ marginTop: 0 }}>実績（通算）</span>
+        <span className="num chrome" style={{ fontSize: '1rem' }}>{count}<span className="text-muted" style={{ fontSize: '0.75rem' }}> / {BADGES.length}</span></span>
+      </div>
+      <div className="badge-grid">
+        {BADGES.map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            className={`badge-chip${unlocked[b.id] ? '' : ' locked'}`}
+            aria-pressed={picked === b.id}
+            aria-label={`${b.name}（${unlocked[b.id] ? '解除済み' : '未解除'}）`}
+            onClick={() => setPicked(picked === b.id ? null : b.id)}
+          >
+            {b.name}
+          </button>
+        ))}
+      </div>
+      <p style={{ fontSize: '0.75rem', minHeight: '1.2em' }} aria-live="polite">
+        {def ? <>{def.cond}・<span style={{ color: at ? 'var(--accent-bright)' : 'var(--text-faint)' }}>{at ? `${fmtDate(at)} に解除` : '未解除'}</span></> : <span className="text-muted">タップで条件と解除日</span>}
+      </p>
+    </div>
+  );
+}
+
+function fmtDate(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
 }
 
 function Front({ karte }: { karte: Karte }) {
