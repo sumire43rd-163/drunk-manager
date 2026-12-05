@@ -48,7 +48,7 @@ export function MonthStats({ historyData, statsDate, onEditParty, onDeleteParty 
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, textAlign: 'center' }}>
           {calendarDays.map((day, i) => {
-            if (!day) return <div key={i} style={{ padding: '0.5rem' }} />;
+            if (!day) return <div key={`blank-${i}`} style={{ padding: '0.5rem' }} />;
             const hasParty = partyDays.includes(day);
             return (
               <div key={day} className="num" style={{ padding: '0.55rem 0', borderRadius: 8, background: hasParty ? 'var(--accent-gradient)' : 'rgba(255,255,255,0.05)', color: hasParty ? 'var(--on-gold)' : 'inherit', boxShadow: hasParty ? '0 0 12px rgba(255,213,74,0.6)' : undefined, fontSize: '0.8rem', position: 'relative' }}>
