@@ -544,6 +544,7 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 /* ── 番付の称号とカルテ（トレカ）── */
 @layer components {
   .title-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .store-seg button { flex: 1; }
   .title-tile {
     display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 10px 12px;
     border: none; border-radius: 12px; text-align: left; color: var(--text-primary); font: inherit;

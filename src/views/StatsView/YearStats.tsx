@@ -1,5 +1,6 @@
 import { Honors } from '../../components/Honors';
 import { PeriodHero } from '../../components/PeriodHero';
+import { StoreRanking } from '../../components/StoreRanking';
 import type { Party } from '../../types';
 import { MemberStatsList } from '../../components/MemberStatsList';
 import { useApp } from '../../context/AppContext';
@@ -31,6 +32,7 @@ export function YearStats({ historyData, statsDate }: Props) {
       <PeriodHero parties={yearHistory} heading="YEARLY" kingLabel={`${y}年の王`} periodLabel={`${y}年`} spentLabel={`${y}年に使った金額`} />
       <Honors parties={yearHistory} periodLabel={`${y}年`} />
       <MemberStatsList historyArray={yearHistory} title={`${y}年の番付`} />
+      <StoreRanking parties={yearHistory} periodLabel={`${y}年`} />
       <div className="glass p-4 mb-4">
         <h3 className="text-center text-muted" style={{ fontSize: '0.85rem' }}>月ごとの金額</h3>
         {bestMonth >= 0 && (
