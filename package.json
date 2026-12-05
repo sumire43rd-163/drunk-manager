@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:unit": "SKIP_EMULATOR_CHECK=1 vitest run src/lib/alcohol.test.ts src/lib/party.test.ts src/lib/roster.test.ts src/lib/onboarding.test.ts src/lib/search.test.ts src/lib/station.test.ts src/lib/highlights.test.ts src/lib/titles.test.ts src/lib/partyTime.test.ts src/lib/activeGroup.test.ts src/lib/reign.test.ts src/lib/stores.test.ts src/lib/badges.test.ts",
+    "test:unit": "SKIP_EMULATOR_CHECK=1 vitest run src/lib/alcohol.test.ts src/lib/party.test.ts src/lib/roster.test.ts src/lib/onboarding.test.ts src/lib/search.test.ts src/lib/station.test.ts src/lib/highlights.test.ts src/lib/titles.test.ts src/lib/partyTime.test.ts src/lib/activeGroup.test.ts src/lib/reign.test.ts src/lib/stores.test.ts src/lib/badges.test.ts src/lib/replay.test.ts",
     "test:ui": "vitest --ui",
     "test:watch": "vitest",
     "test:emulators": "firebase emulators:exec --only auth,firestore \"npm run test\"",

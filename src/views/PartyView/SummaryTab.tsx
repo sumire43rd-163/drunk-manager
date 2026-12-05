@@ -1,4 +1,6 @@
 import type { PartyState } from '../../types';
+import { ReplayChart } from '../../components/ReplayChart';
+import { buildReplay } from '../../lib/replay';
 
 interface Props {
   partyState: PartyState;
@@ -6,7 +8,17 @@ interface Props {
 }
 
 export function SummaryTab({ partyState, onUpdate }: Props) {
+  const start = partyState.startTime;
+  const end = partyState.endTime ?? new Date().toISOString();
+  const hasReplay = !!start && buildReplay(partyState.members, start, end) !== null;
   return (
+    <>
+    {hasReplay && (
+      <section className="panel-gold mb-4" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <h2 className="disp text-center" style={{ fontSize: '1.1rem', color: 'var(--accent-bright)' }}>今夜のリプレイ</h2>
+        <ReplayChart members={partyState.members} startTime={start!} endTime={end} />
+      </section>
+    )}
     <section className="panel-gold mb-4" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <h2 className="disp text-center" style={{ fontSize: '1.1rem', color: 'var(--accent-bright)' }}>今夜の名場面</h2>
 
@@ -21,5 +33,6 @@ export function SummaryTab({ partyState, onUpdate }: Props) {
         />
       </label>
     </section>
+    </>
   );
 }
